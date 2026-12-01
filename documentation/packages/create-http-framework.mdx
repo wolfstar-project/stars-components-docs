@@ -290,7 +290,7 @@ npm create @wolfstar/http-framework@latest my-discord-bot -- --redis --sharder
 - `--redis` (or the follow-up prompt) swaps the in-memory cache for `ioredis`. It adds a `compose.yaml` that starts a local Redis server, and adds `REDIS_URL=redis://localhost:6379` to `.env`.
 - `--sharder` turns `src/main.*` into the shard manager and adds `src/shard.*`, which runs in every cluster worker. Set the number of workers with `SHARDER_CLUSTERS` in `.env` (default: `2`).
 - Each flag turns on the flags it depends on: `--redis` turns on `--cache`, and `--cache` and `--sharder` both turn on `--gateway`.
-- When the gateway is enabled, the generated `package.json` sets `engines.node` to `>=24.17.0`.
+- The generated `package.json` sets `engines.node` to `>=24`, or to `>=24.17.0` when the gateway is enabled.
 
 To start the local Redis server for a `--redis` project:
 
@@ -310,4 +310,4 @@ The CLI runs this script automatically once at the end of scaffolding; re-run it
 
 ## Requirements
 
-- Node.js `>=20` (`>=24.17.0` for projects using the gateway)
+- Node.js `>=24` (`>=24.17.0` for projects using the gateway)

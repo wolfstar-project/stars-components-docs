@@ -54,7 +54,7 @@ The loader applies environment-specific files with the most specific value first
 
 1. `varlock`: when the project has a varlock schema (`src/.env.schema`, `.env.schema`, or a `varlock.loadPath` in `package.json`).
 2. `dotenv`: when the optional `dotenv` and `dotenv-expand` peer dependencies are installed.
-3. `node`: otherwise. It parses files with Node.js' `util.parseEnv` and requires Node.js 20.12 or newer.
+3. `node`: otherwise. It parses files with Node.js' `util.parseEnv`.
 
 Set the `loader` option or `DOTENV_LOADER` to choose one yourself. See [Loaders](/documentation/packages/env-utilities#loaders) for details.
 
