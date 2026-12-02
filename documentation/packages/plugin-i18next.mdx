@@ -316,6 +316,33 @@ await I18nextPlugin.watcher?.close();
 | `hmr`                      | `HMROptions`                             | Chokidar-based hot reloading of the languages directory.                                |
 | `fetchLanguage`            | `(context) => Awaitable<string \| null>` | Custom language resolution, used by the `fetch*` helpers.                               |
 
+### i18next 27 defaults
+
+The plugin runs on i18next 27. The plugin sets `fallbackLng`, turns `escapeValue` off and registers its backend itself.
+Any other i18next default applies unless you override it through the `i18next` option:
+
+- An empty translation (`""`) falls back to the fallback language, the default value or the key, because `returnEmptyString` is `false`.
+- A language code without a region is lower-cased, so `EN` becomes `en`, because `cleanCode` is `true`.
+- `t()` requires the interpolation options of a string that contains `{{variables}}`, because `strictInterpolationChecks` is on.
+
+To keep the i18next 26 behavior, set the runtime options in `i18next` and turn off the type check in `CustomTypeOptions`:
+
+```typescript
+const client = new Client({
+	i18n: {
+		i18next: { returnEmptyString: true, cleanCode: false }
+	}
+});
+
+declare module 'i18next' {
+	interface CustomTypeOptions {
+		strictInterpolationChecks: false;
+	}
+}
+```
+
+See the [i18next migration guide](https://www.i18next.com/misc/migration-guide#v26.x.x-to-v27.0.0) for every change in i18next 27.
+
 ## Migrating from `@wolfstar/http-framework-i18n`
 
 `@wolfstar/http-framework-i18n` has been removed and is no longer maintained. This plugin
