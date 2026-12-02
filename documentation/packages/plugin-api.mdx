@@ -52,7 +52,7 @@ claims every path on its port and answers 404 for anything that doesn't match. T
 pnpm add @wolfstar/plugin-api
 ```
 
-Requires Node.js `>=22.0.0` and `@wolfstar/http-framework` `^3.6.0 || ^5.0.0 || ^6.0.0`.
+Requires Node.js `>=24` and `@wolfstar/http-framework` `^3.6.0 || ^5.0.0 || ^6.0.0`.
 
 ## Usage
 
@@ -295,9 +295,18 @@ optional request and response.
 
 Listener piece names are PascalCase (for example `PluginServerRequest`).
 
+## Migrating from 3.x
+
+Version 4.0.0 drops Node.js 22. The only breaking change is the Node.js requirement, which is now `>=24`. The API is
+the same as in 3.x, so upgrade Node.js to 24 or newer and bump the package:
+
+```bash
+pnpm add @wolfstar/plugin-api@^4.0.0
+```
+
 ## Migrating from 2.x
 
-Version 3.0.0 drops Node.js 20. The only breaking change is the Node.js requirement, which is now `>=22.0.0`. The API
+Version 3.0.0 drops Node.js 20. The only breaking change is the Node.js requirement, which became `>=22.0.0`. The API
 is the same as in 2.x, so upgrade Node.js and bump the package:
 
 ```bash
