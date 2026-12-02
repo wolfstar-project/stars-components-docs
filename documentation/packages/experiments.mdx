@@ -1,0 +1,134 @@
+---
+title: '@wolfstar/experiments'
+description: 'Resolve feature-flag experiments the same way in every WolfStar bot and site, with deterministic MurmurHash3 bucketing and a polling client for Ring.'
+---
+
+<CodeGroup>
+
+```bash npm
+npm install @wolfstar/experiments
+```
+
+```bash pnpm
+pnpm add @wolfstar/experiments
+```
+
+```bash yarn
+yarn add @wolfstar/experiments
+```
+
+```bash bun
+bun add @wolfstar/experiments
+```
+
+</CodeGroup>
+
+<CardGroup cols={2}>
+	<Card title="npm" icon="npm" horizontal href="https://npmx.dev/package/@wolfstar/experiments"></Card>
+	<Card title="Source" icon="github" horizontal href="https://github.com/wolfstar-project/stars-components/tree/main/packages/experiments"></Card>
+</CardGroup>
+
+## Description
+
+Ring stores the experiments of the WolfStar network and their overrides. WolfStar, Staryl and the dashboard must agree on which guild or user is in an experiment. `@wolfstar/experiments` holds the hash and the order of the checks in one place, so every consumer resolves an experiment the same way.
+
+The package has no dependencies and runs on Node.js, Workers and in the browser.
+
+## Features
+
+- `ExperimentClient` keeps Ring's snapshot in memory and polls it with ETags, so a check never waits on the network
+- Fails closed: before the first read, for an unknown key and for an experiment of another bot, the feature stays off
+- `resolveDefinition` and `resolveFromSnapshot` resolve an entity without a client
+- `parseSnapshot` validates what Ring sends and drops a broken experiment instead of the whole snapshot
+- `computePosition` buckets with MurmurHash3, the same bucketing Discord uses
+- ESM only, Node.js 20 or newer
+
+## Experiments
+
+An experiment has:
+
+- A key in the form `{YYYYMMDD}-{category}-{slug}`, for example `20261202-logging-server-updated-v2`. The key never changes.
+- An entity type: `GUILD`, `USER` or `BOTH`.
+- A rollout on a scale of 0 to 10000. `5000` is half of the entities and `10000` is all of them.
+- Optionally, a start and end date, a bot it is limited to (`botId`) and manual overrides for single guilds or users.
+
+The package resolves an entity in this order:
+
+1. A disabled experiment is not eligible.
+2. An entity of the wrong type, or a date outside the window, is not eligible.
+3. A manual override for the entity wins.
+4. Otherwise, `MurmurHash3("{key}:{entityId}") % 10000` is compared with the rollout. A position below the rollout is eligible.
+
+## Usage
+
+Create one `ExperimentClient` per process and start it before you handle interactions.
+
+```typescript
+import { ExperimentClient } from '@wolfstar/experiments';
+
+const experiments = new ExperimentClient({
+	url: 'https://ring.example/experiments/snapshot',
+	token: process.env.INTERNAL_RING_TOKEN,
+	botId: 'wolfstar'
+});
+
+// Reads the snapshot, then again every minute. Never throws.
+await experiments.start();
+
+if (experiments.isEligible('20261202-logging-server-updated-v2', 'guild', guildId)) {
+	// The new layout
+}
+```
+
+`isEligible` reads memory only. It returns `false` until a snapshot has been read, and for a key the snapshot does not hold. A feature behind an experiment stays off exactly as it is when no experiment exists. A failed read keeps the last good snapshot and is passed to `onError`.
+
+To know why an entity got its result, call `resolve` with the same arguments. It returns the `bucket` and the `source`: `disabled`, `expired`, `override` or `hash`. Call `stop` to clear the polling timer, and `refresh` to read the snapshot now.
+
+### Options
+
+| Option            | Description                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------------ |
+| `url`             | Ring's snapshot route, such as `https://ring.example/experiments/snapshot`.                            |
+| `token`           | The token Ring maps to this consumer, sent as the `authorization` header.                              |
+| `botId`           | The consumer's scope, sent to Ring and used to resolve. Omitted or `null`: only experiments of no bot. |
+| `refreshInterval` | How often the snapshot is read again, in milliseconds. Defaults to `60000`.                            |
+| `timeout`         | How long a read waits on Ring, in milliseconds. Defaults to `2000`.                                    |
+| `fetch`           | The `fetch` implementation to use. Defaults to the global `fetch`.                                     |
+| `onError`         | Called with every failed read. The last good snapshot stays in use.                                    |
+
+### Scope of an experiment
+
+An experiment with a `botId` only resolves for a consumer with the same `botId`. An experiment without one applies to every consumer. A consumer ignores the keys it does not know.
+
+### Resolve without a client
+
+When you already have a snapshot, for example in a dashboard that fetches it itself, resolve against it directly. Pass the raw response through `parseSnapshot` first. It returns `null` for a body that is not a snapshot.
+
+```typescript
+import { isEligibleBucket, parseSnapshot, resolveFromSnapshot } from '@wolfstar/experiments';
+
+const snapshot = parseSnapshot(await response.json());
+const result = resolveFromSnapshot(snapshot, '20261202-logging-server-updated-v2', 'guild', guildId, { botId: 'wolfstar' });
+
+if (isEligibleBucket(result.bucket)) {
+	// The new layout
+}
+```
+
+To resolve against one experiment definition, use `resolveDefinition(definition, 'guild', guildId)`. It does not check the `botId` scope.
+
+### Buckets
+
+`ExperimentBucket` has three values. Ring stores these numbers, so they never change.
+
+| Bucket        | Value | Meaning                                                    |
+| ------------- | ----- | ---------------------------------------------------------- |
+| `Eligible`    | `0`   | Assigned in by the hash or an override. The feature is on. |
+| `NotEligible` | `1`   | Assigned out, or the experiment is disabled or expired.    |
+| `Override`    | `2`   | Forced on by an administrator, whatever the rollout says.  |
+
+`isEligibleBucket` returns `true` for `Eligible` and `Override`. An override with an unknown bucket number is treated as `NotEligible`.
+
+## Keeping the bucketing stable
+
+`computePosition(key, entityId)` returns the position of an entity in an experiment, from `0` to `9999`. Every consumer depends on it returning the same value. A change in it would move guilds and users in and out of every running experiment, so the package's tests pin it to values computed with an independent MurmurHash3 implementation.
