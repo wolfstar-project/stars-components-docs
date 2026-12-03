@@ -198,6 +198,11 @@ The plugin runs in the bot's process, while `setup` runs in the CLI's. That is w
 - `from` is a package specifier resolved from the project, an absolute path, or a `file:` URL such as
   `new URL('./plugin.js', import.meta.url)`. A relative path is rejected, because it would resolve differently in each
   build tool.
+- When `from` points at a file of your installed package, list that file in the package's `exports` (for example
+  `"./plugin": { "import": "./dist/plugin.js" }`). `stars build` then imports the plugin by its package name and
+  leaves it in `node_modules`. A file the package does not export is copied into `dist` with everything
+  it imports, and the bot ends up with two copies of your package that do not share state. Client hooks given as a
+  path follow the same rule.
 - `export` names the export to use and defaults to `'default'`. When the export is a function, the runtime calls it as
   a factory with `options`. A legacy `Plugin` class is passed to `Client.use` as it is, never called.
 - `options` must be JSON-serialisable, because the CLI writes it into the built entry.
