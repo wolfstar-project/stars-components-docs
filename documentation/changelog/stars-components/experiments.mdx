@@ -1,0 +1,19 @@
+---
+title: '@wolfstar/experiments'
+sidebarTitle: 'experiments'
+description: 'Changelog for @wolfstar/experiments: the feature-flag experiments shared by WolfStar bots and sites, with MurmurHash3 bucketing and a polling client for Ring.'
+---
+
+Changes to [`@wolfstar/experiments`](https://github.com/wolfstar-project/stars-components/tree/main/packages/experiments). It resolves the feature-flag experiments of the WolfStar network the same way in WolfStar, Staryl, the dashboard and Ring. For the weekly summary across all packages, see the [changelog overview](/documentation/changelog/index).
+
+## `0.1.1` (2026-12-02)
+
+### Updates
+
+- **Dependencies** — Updated all non-major dependencies. ([#389](https://github.com/wolfstar-project/stars-components/pull/389))
+
+## `0.1.0` (2026-12-02)
+
+### New features
+
+- **New package** — `@wolfstar/experiments` holds the feature-flag experiments of the WolfStar network. It provides MurmurHash3 bucketing (`computePosition`), a pure resolver over one definition or a snapshot (`resolveDefinition`, `resolveFromSnapshot`), a reader for Ring's snapshot (`parseSnapshot`), and `ExperimentClient`, which keeps the snapshot in memory with ETag polling so a check never waits on the network. See [`@wolfstar/experiments`](/documentation/packages/experiments). ([#408](https://github.com/wolfstar-project/stars-components/pull/408))

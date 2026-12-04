@@ -6,6 +6,41 @@ description: "Changelog for @wolfstar/shared-http-pieces: The common pieces for 
 
 Changes to [`@wolfstar/shared-http-pieces`](https://github.com/wolfstar-project/stars-components/tree/main/packages/shared-http-pieces). This package provides shared commands and listeners for Star Network's HTTP-only bots. For the weekly summary across all packages, see the [changelog overview](/documentation/changelog/index).
 
+## `3.1.1` (2026-12-02)
+
+### Updates
+
+- **Single copy of i18next** — The shared pieces depend on `@wolfstar/plugin-i18next` `4.0.0`, which builds on i18next 27, so the pieces and the plugin share one copy of i18next. ([#414](https://github.com/wolfstar-project/stars-components/pull/414))
+- **Dependencies** — Updated `@wolfstar/http-framework` to `7.0.2`.
+
+## `3.1.0` (2026-12-02)
+
+### Updates
+
+- **i18next 27** — The package depends on `i18next` `^27.2.10`. If you pass your own `i18next` option, the i18next 27 defaults apply: an empty translation falls back, a language code without a region such as `EN` is lower-cased, and `t()` types require the options of a string with `{{variables}}`. The [i18next migration guide](https://www.i18next.com/misc/migration-guide#v26.x.x-to-v27.0.0) lists the option that restores each one. ([#412](https://github.com/wolfstar-project/stars-components/pull/412))
+
+## `3.0.1` (2026-12-02)
+
+### Updates
+
+- **Dependencies** — Updated all non-major dependencies, plus `@wolfstar/env-utilities` to `3.0.1` and `@wolfstar/http-framework` to `7.0.1`. ([#410](https://github.com/wolfstar-project/stars-components/pull/410))
+
+## `3.0.0` (2026-12-01)
+
+### Updates
+
+- **Dependencies** — Updated `@sapphire/pieces` to v5, `@wolfstar/env-utilities` to `3.0.0`, and `@wolfstar/http-framework` to `7.0.0`. ([#403](https://github.com/wolfstar-project/stars-components/pull/403))
+
+### Migration
+
+- **Breaking: Node.js 24 required** — The package now requires Node.js `>=24`. Node.js 20 and 22 are no longer supported. Upgrade Node.js before you update the package. ([#407](https://github.com/wolfstar-project/stars-components/pull/407))
+
+## `2.2.3` (2026-12-01)
+
+### Updates
+
+- **Japanese `info` command** — The `info` command has a Japanese translation, and the other locales are synced from Tolgee. ([#385](https://github.com/wolfstar-project/stars-components/pull/385))
+
 ## `2.2.2` (2026-11-22)
 
 ### Updates

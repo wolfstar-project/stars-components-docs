@@ -6,6 +6,19 @@ description: 'Changelog for @wolfstar/plugin-gateway: Gateway (WebSocket) suppor
 
 Changes to [`@wolfstar/plugin-gateway`](https://github.com/wolfstar-project/plugins/tree/main/packages/plugin-gateway). The plugin extends the `@wolfstar/http-framework` client with Discord gateway events, structures, and API managers. For the weekly summary across all packages, see the [changelog overview](/documentation/changelog/index).
 
+## `0.17.2` (2026-12-03)
+
+### Updates
+
+- **Dependencies** — Updated third-party dependencies, plus `@wolfstar/plugin-cache` to `0.9.3`. ([#281](https://github.com/wolfstar-project/plugins/pull/281))
+
+## `0.17.1` (2026-12-02)
+
+### Updates
+
+- **Localized command lists** — `ApplicationCommandManager#fetch` asks `@discordjs/core` for a localized list of commands through its `locale` option, new in `@discordjs/core` 2.7, instead of sending the `X-Discord-Locale` header through `rest.get` itself. ([#307](https://github.com/wolfstar-project/plugins/pull/307))
+- **Dependencies** — Updated third-party dependencies, `@sapphire/pieces` to v5, and `@wolfstar/plugin-cache` to `0.9.2`. ([#307](https://github.com/wolfstar-project/plugins/pull/307), [#302](https://github.com/wolfstar-project/plugins/pull/302))
+
 ## `0.17.0` (2026-11-13)
 
 ### New features

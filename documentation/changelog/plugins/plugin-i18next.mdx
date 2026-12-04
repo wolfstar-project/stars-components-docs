@@ -6,6 +6,23 @@ description: 'Changelog for @wolfstar/plugin-i18next: the i18next localisation p
 
 Changes to [`@wolfstar/plugin-i18next`](https://github.com/wolfstar-project/plugins/tree/main/packages/plugin-i18next). The plugin provides an internationalization layer for `@wolfstar/http-framework` powered by `i18next` and `@wolfstar/i18next-backend`. For the weekly summary across all packages, see the [changelog overview](/documentation/changelog/index).
 
+## `4.0.1` (2026-12-03)
+
+### Updates
+
+- **Dependencies** — Updated third-party dependencies and `@sapphire/result` to v3. ([#281](https://github.com/wolfstar-project/plugins/pull/281), [#296](https://github.com/wolfstar-project/plugins/pull/296))
+
+## `4.0.0` (2026-12-02)
+
+### Updates
+
+- **Dependencies** — Updated third-party dependencies, `@sapphire/utilities` to v4, and `@sapphire/pieces` to v5. ([#307](https://github.com/wolfstar-project/plugins/pull/307), [#298](https://github.com/wolfstar-project/plugins/pull/298), [#302](https://github.com/wolfstar-project/plugins/pull/302))
+
+### Migration
+
+- **Breaking: Node.js 24 required** — The package now requires Node.js `>=24`. Node.js 22 is no longer supported. Upgrade Node.js before you update the package. ([#306](https://github.com/wolfstar-project/plugins/pull/306))
+- **i18next 27 defaults** — `i18next` is updated to v27. The handler needs no change, but the i18next 27 defaults apply to every application that does not override them through the `i18next` option: an empty translation falls back to the fallback language, the default or the key (`returnEmptyString: false`), a language code without a region such as `EN` is lower-cased to `en`, and `t()` types require the interpolation options of a string with `{{variables}}` (`strictInterpolationChecks`). To keep the old behavior, set `returnEmptyString: true` or `cleanCode: false` in the `i18next` option, or `strictInterpolationChecks: false` in `CustomTypeOptions`. See [i18next 27 defaults](/documentation/packages/plugin-i18next#i18next-27-defaults). ([#307](https://github.com/wolfstar-project/plugins/pull/307))
+
 ## `3.0.1` (2026-11-06)
 
 ### Updates
