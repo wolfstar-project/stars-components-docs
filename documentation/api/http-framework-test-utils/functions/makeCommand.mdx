@@ -9,39 +9,29 @@ import { ApiHeader, ApiParam, ApiParams, ApiSignature } from '/snippets/api-refe
 <ApiHeader
 	kind="function"
 	source={{
-		url: 'https://github.com/wolfstar-project/stars-components/blob/97c3cd53429ec2d7fa4f08ebab8c3706cfafb443/packages/http-framework-test-utils/src/commands.ts#L18',
+		url: 'https://github.com/wolfstar-project/stars-components/blob/3eb21977518b9391dfb5f3090a8423a4eeafbc46/packages/http-framework-test-utils/src/commands.ts#L18',
 		label: 'packages/http-framework-test-utils/src/commands.ts:18'
 	}}
 	packageName="@wolfstar/http-framework-test-utils"
 	packageHref="/documentation/api/http-framework-test-utils"
 />
 
-<ApiSignature
-	tokens={[
-		'makeCommand<Options extends ',
-		['Options', '/documentation/api/http-framework/namespaces/Command/interfaces/Options'],
-		'>(CommandClass: Constructor<',
-		['Command', '/documentation/api/http-framework/classes/Command'],
-		'<Options>>): ',
-		['Command', '/documentation/api/http-framework/classes/Command'],
-		'<Options>'
-	]}
-/>
+<ApiSignature tokens={['makeCommand<Options extends Options>(CommandClass: Constructor<Command$1<Options>>): Command$1<Options>']} />
 
 <ApiParams title="Type Parameters">
 
-<ApiParam name="Options" type={['extends ', ['Options', '/documentation/api/http-framework/namespaces/Command/interfaces/Options']]} />
+<ApiParam name="Options" type={['extends Options']} />
 
 </ApiParams>
 
 <ApiParams title="Parameters">
 
-<ApiParam name="CommandClass" type={['Constructor<', ['Command', '/documentation/api/http-framework/classes/Command'], '<Options>>']} />
+<ApiParam name="CommandClass" type={['Constructor<Command$1<Options>>']} />
 
 </ApiParams>
 
 <ApiParams title="Returns">
 
-<ApiParam type={[['Command', '/documentation/api/http-framework/classes/Command'], '<Options>']} />
+<ApiParam type={['Command$1<Options>']} />
 
 </ApiParams>
