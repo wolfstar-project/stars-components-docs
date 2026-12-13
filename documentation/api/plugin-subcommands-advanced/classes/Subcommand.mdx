@@ -9,7 +9,7 @@ import { ApiHeader, ApiHierarchy, ApiMember, ApiParam, ApiParams, ApiSignature }
 <ApiHeader
 	kind="class"
 	source={{
-		url: 'https://github.com/wolfstar-project/plugins/blob/9ec06a128a4687008393d8bfb270357e448e2b8a/packages/plugin-subcommands-advanced/src/lib/structures/command.ts#L97',
+		url: 'https://github.com/wolfstar-project/plugins/blob/6930a46206c3326354a7a0032f78e30749ac139a/packages/plugin-subcommands-advanced/src/lib/structures/command.ts#L97',
 		label: 'packages/plugin-subcommands-advanced/src/lib/structures/command.ts:97'
 	}}
 	packageName="@wolfstar/plugin-subcommands-advanced"
@@ -20,9 +20,9 @@ Parent command marker. Extend this for the chat-input command that owns modular
 subcommands. Wiring of children is performed automatically by the plugin loader
 strategy after all pieces are constructed.
 
-<ApiSignature tokens={['class Subcommand<Options extends FrameworkCommand.Options = FrameworkCommand.Options> extends Command<Options>']} />
+<ApiSignature tokens={['class Subcommand<Options extends FrameworkCommand.Options = FrameworkCommand.Options> extends Command$1<Options>']} />
 
-<ApiHierarchy extends={[['Command<Options>']]} />
+<ApiHierarchy extends={[['Command$1<Options>']]} />
 
 <ApiParams title="Type Parameters">
 
@@ -49,7 +49,7 @@ export class UtilsCommand extends Subcommand {}
 
 ### hooks
 
-<ApiMember kind="property" badges={['readonly']} signature={['readonly hooks: {\n  groups(piece: Command, context?: SlashCommandBuilder): void;\n  subcommands(piece: Command, context?: SlashCommandBuilder): void;\n}']} source={{ url: 'https://github.com/wolfstar-project/plugins/blob/9ec06a128a4687008393d8bfb270357e448e2b8a/packages/plugin-subcommands-advanced/src/lib/structures/command.ts#L103', label: 'packages/plugin-subcommands-advanced/src/lib/structures/command.ts:103' }}>
+<ApiMember kind="property" badges={['readonly']} signature={['readonly hooks: {\n  groups(piece: Command$1, context?: SlashCommandBuilder): void;\n  subcommands(piece: Command$1, context?: SlashCommandBuilder): void;\n}']} source={{ url: 'https://github.com/wolfstar-project/plugins/blob/6930a46206c3326354a7a0032f78e30749ac139a/packages/plugin-subcommands-advanced/src/lib/structures/command.ts#L103', label: 'packages/plugin-subcommands-advanced/src/lib/structures/command.ts:103' }}>
 
 Optional hooks for imperative [registerApplicationCommands](/documentation/api/plugin-subcommands-advanced/classes/Subcommand) usage.
 

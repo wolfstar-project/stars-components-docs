@@ -9,7 +9,7 @@ import { ApiHeader, ApiParam, ApiParams, ApiSignature } from '/snippets/api-refe
 <ApiHeader
 	kind="function"
 	source={{
-		url: 'https://github.com/wolfstar-project/plugins/blob/9ec06a128a4687008393d8bfb270357e448e2b8a/packages/plugin-subcommands-advanced/src/lib/utils/wiring.ts#L36',
+		url: 'https://github.com/wolfstar-project/plugins/blob/6930a46206c3326354a7a0032f78e30749ac139a/packages/plugin-subcommands-advanced/src/lib/utils/wiring.ts#L36',
 		label: 'packages/plugin-subcommands-advanced/src/lib/utils/wiring.ts:36'
 	}}
 	packageName="@wolfstar/plugin-subcommands-advanced"
@@ -25,7 +25,7 @@ Must run after every command piece has been constructed (e.g. from
 Delegates are installed on the parent **prototype** so reconstructed instances
 (Store `loadAll` rebuilds pieces) still satisfy `CommandRouter`'s method checks.
 
-<ApiSignature tokens={['wireParentSubcommands(parent: Command): void']} />
+<ApiSignature tokens={['wireParentSubcommands(parent: Command$1): void']} />
 
 Install delegate methods on the parent and rebuild its chat-input resolver + router
 so modular child command classes handle each subcommand.
@@ -38,6 +38,6 @@ Delegates are installed on the parent **prototype** so reconstructed instances
 
 <ApiParams title="Parameters">
 
-<ApiParam name="parent" type={['Command']} />
+<ApiParam name="parent" type={['Command$1']} />
 
 </ApiParams>

@@ -145,6 +145,19 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 		},
 		{ name: 'Client', kind: 'class', href: '/documentation/api/http-framework/classes/Client' },
 		{
+			name: 'ClientManager',
+			kind: 'class',
+			href: '/documentation/api/http-framework/classes/ClientManager',
+			summary:
+				'Serves several Discord applications from one endpoint: each path routes to its own Client, which verifies the request with its own public k…'
+		},
+		{
+			name: 'ClientStoreRegistry',
+			kind: 'class',
+			href: '/documentation/api/http-framework/classes/ClientStoreRegistry',
+			summary: 'The store registry of an isolated Client.'
+		},
+		{
 			name: 'Command',
 			kind: 'class',
 			href: '/documentation/api/http-framework/classes/Command',
@@ -322,6 +335,8 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 		},
 		{ name: 'ClientEvents', kind: 'interface', href: '/documentation/api/http-framework/interfaces/ClientEvents' },
 		{ name: 'ClientLoggerOptions', kind: 'interface', href: '/documentation/api/http-framework/interfaces/ClientLoggerOptions' },
+		{ name: 'ClientManagerListenOptions', kind: 'interface', href: '/documentation/api/http-framework/interfaces/ClientManagerListenOptions' },
+		{ name: 'ClientManagerOptions', kind: 'interface', href: '/documentation/api/http-framework/interfaces/ClientManagerOptions' },
 		{ name: 'ClientOptions', kind: 'interface', href: '/documentation/api/http-framework/interfaces/ClientOptions' },
 		{
 			name: 'CommandOptionsRegistry',
@@ -415,6 +430,7 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 			href: '/documentation/api/http-framework/type-aliases/ClientEventName',
 			summary: 'The name of any of the events emitted by the Client, either as a plain string literal or as an Events member.'
 		},
+		{ name: 'ClientManagerPath', kind: 'type-alias', href: '/documentation/api/http-framework/type-aliases/ClientManagerPath' },
 		{ name: 'DeferResponseData', kind: 'type-alias', href: '/documentation/api/http-framework/type-aliases/DeferResponseData' },
 		{ name: 'DeferResponseOptions', kind: 'type-alias', href: '/documentation/api/http-framework/type-aliases/DeferResponseOptions' },
 		{ name: 'DeferUpdateResult', kind: 'type-alias', href: '/documentation/api/http-framework/type-aliases/DeferUpdateResult' },

@@ -9,7 +9,7 @@ import { ApiHeader, ApiParam, ApiParams, ApiSignature } from '/snippets/api-refe
 <ApiHeader
 	kind="variable"
 	source={{
-		url: 'https://github.com/wolfstar-project/plugins/blob/9ec06a128a4687008393d8bfb270357e448e2b8a/packages/plugin-subcommands-advanced/src/lib/utils/hooks.ts#L15',
+		url: 'https://github.com/wolfstar-project/plugins/blob/6930a46206c3326354a7a0032f78e30749ac139a/packages/plugin-subcommands-advanced/src/lib/utils/hooks.ts#L15',
 		label: 'packages/plugin-subcommands-advanced/src/lib/utils/hooks.ts:15'
 	}}
 	packageName="@wolfstar/plugin-subcommands-advanced"
@@ -23,19 +23,19 @@ useful when you want to inspect or manually attach builders during registration.
 
 <ApiSignature
 	tokens={[
-		'const RegisterSubcommandsHooks: {\n  groups(piece: Command, context?: SlashCommandBuilder): void;\n  subcommands(piece: Command, context?: SlashCommandBuilder): void;\n}'
+		'const RegisterSubcommandsHooks: {\n  groups(piece: Command$1, context?: SlashCommandBuilder): void;\n  subcommands(piece: Command$1, context?: SlashCommandBuilder): void;\n}'
 	]}
 />
 
 <ApiParams title="Properties">
 
-<ApiParam name="groups" type={['(piece: Command, context?: SlashCommandBuilder) => void']}>
+<ApiParam name="groups" type={['(piece: Command$1, context?: SlashCommandBuilder) => void']}>
 
 Attach registered grouped subcommands onto matching groups on a `SlashCommandBuilder`.
 
 </ApiParam>
 
-<ApiParam name="subcommands" type={['(piece: Command, context?: SlashCommandBuilder) => void']}>
+<ApiParam name="subcommands" type={['(piece: Command$1, context?: SlashCommandBuilder) => void']}>
 
 Attach registered direct subcommands onto a `SlashCommandBuilder`.
 

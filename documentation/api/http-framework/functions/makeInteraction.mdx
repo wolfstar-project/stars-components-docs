@@ -9,8 +9,8 @@ import { ApiHeader, ApiParam, ApiParams, ApiSignature } from '/snippets/api-refe
 <ApiHeader
 	kind="function"
 	source={{
-		url: 'https://github.com/wolfstar-project/stars-components/blob/3eb21977518b9391dfb5f3090a8423a4eeafbc46/packages/http-framework/src/lib/interactions/utils/util.ts#L32',
-		label: 'packages/http-framework/src/lib/interactions/utils/util.ts:32'
+		url: 'https://github.com/wolfstar-project/stars-components/blob/34801e6e1a835a1c066888ebe07330293fcc9701/packages/http-framework/src/lib/interactions/utils/util.ts#L33',
+		label: 'packages/http-framework/src/lib/interactions/utils/util.ts:33'
 	}}
 	packageName="@wolfstar/http-framework"
 	packageHref="/documentation/api/http-framework"
@@ -22,7 +22,9 @@ import { ApiHeader, ApiParam, ApiParams, ApiSignature } from '/snippets/api-refe
 		['BaseInteractionType', '/documentation/api/http-framework/type-aliases/BaseInteractionType'],
 		'>(\n  response: ',
 		['ServerResponse', 'https://nodejs.org/api/http.html#class-httpserverresponse'],
-		',\n  interaction: T\n): TransformRaw<T>'
+		',\n  interaction: T,\n  client?: ',
+		['Client', '/documentation/api/http-framework/classes/Client'],
+		'\n): TransformRaw<T>'
 	]}
 />
 
@@ -37,6 +39,8 @@ import { ApiHeader, ApiParam, ApiParams, ApiSignature } from '/snippets/api-refe
 <ApiParam name="response" type={[['ServerResponse', 'https://nodejs.org/api/http.html#class-httpserverresponse']]} />
 
 <ApiParam name="interaction" type={['T']} />
+
+<ApiParam name="client" type={[['Client', '/documentation/api/http-framework/classes/Client']]} optional />
 
 </ApiParams>
 
