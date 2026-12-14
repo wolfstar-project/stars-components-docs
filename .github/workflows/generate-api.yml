@@ -18,10 +18,10 @@ jobs:
         name: 🧬 Regenerate API reference
         runs-on: ubuntu-26.04-arm
         timeout-minutes: 15
-        if: github.repository == 'wolfstar-project/stars-components-docs'
+        if: github.repository == 'wolfstar-project/stars-components-docs' && github.ref == 'refs/heads/main'
+        environment: wolfstar-automation
         permissions:
-            contents: write
-            pull-requests: write
+            contents: read
 
         steps:
             - name: Checkout Project
@@ -42,13 +42,33 @@ jobs:
             - name: Generate API reference
               run: pnpm generate:api --refresh
 
-            # Pull requests opened with the default GITHUB_TOKEN do not trigger other workflows, so
-            # `ci` would never run on them. Set the `WOLFSTAR_TOKEN` secret (a PAT or GitHub App token
-            # with contents and pull-requests write) to get CI on the generated PR.
+            # Keep the App key in the main-only environment. The installation token also
+            # lets the resulting pull request trigger CI without manual run approval.
+            - name: Create GitHub App token
+              id: app-token
+              uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+              with:
+                  client-id: ${{ vars.APP_CLIENT_ID }}
+                  private-key: ${{ secrets.APP_PRIVATE_KEY }}
+                  permission-contents: write
+                  permission-pull-requests: write
+
+            - name: Resolve App bot commit identity
+              id: bot
+              env:
+                  GH_TOKEN: ${{ steps.app-token.outputs.token }}
+                  APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+              run: |
+                  bot_id=$(gh api "/users/${APP_SLUG}%5Bbot%5D" --jq .id)
+                  test -n "$bot_id"
+                  echo "identity=${APP_SLUG}[bot] <${bot_id}+${APP_SLUG}[bot]@users.noreply.github.com>" >> "$GITHUB_OUTPUT"
+
             - name: Open pull request
               uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
               with:
-                  token: ${{ secrets.WOLFSTAR_TOKEN || github.token }}
+                  token: ${{ steps.app-token.outputs.token }}
+                  author: ${{ steps.bot.outputs.identity }}
+                  committer: ${{ steps.bot.outputs.identity }}
                   branch: automation/generate-api
                   delete-branch: true
                   add-paths: documentation/api

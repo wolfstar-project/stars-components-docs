@@ -8,7 +8,7 @@ name: PR autofix
 # to the PR". The pull request title is still checked by `semantic-pull-requests.yml`.
 #
 # Trust boundary: only same-repo pull requests run this job, so the code it formats was pushed by someone who can
-# already write to the repository. The push token is only handed to git in the last step.
+# already write to the repository. This job uses only the repository-scoped GITHUB_TOKEN.
 
 on:
     pull_request:
@@ -35,7 +35,8 @@ jobs:
             github.event.pull_request.head.repo.full_name == github.repository &&
             github.event.pull_request.draft == false
         permissions:
-            contents: write # push the fix to the pull request head branch when WOLFSTAR_TOKEN is not set
+            actions: write # explicitly dispatch CI after a fix
+            contents: write # push the fix to the pull request head branch
             pull-requests: read # list the files the pull request changes
         steps:
             - name: Checkout Project
@@ -95,19 +96,19 @@ jobs:
                   git commit --all --no-verify --message 'style: apply oxlint and oxfmt fixes'
                   echo "changed=true" >> "$GITHUB_OUTPUT"
 
-            # A push made with the default GITHUB_TOKEN does not trigger other workflows, so `ci` would not run on
-            # the fixed commit. Set the `WOLFSTAR_TOKEN` secret (a PAT or GitHub App token) so it does.
-            # Pushing to the head SHA's branch fails as a non-fast-forward if the branch moved meanwhile; the newer
-            # push starts its own run.
+            # The repository token does not run CI automatically on push, but it can dispatch a workflow.
+            # Pushing fails as non-fast-forward if the branch moved meanwhile; the newer push starts its own run.
             - name: Push fix
               if: steps.commit.outputs.changed == 'true'
               env:
-                  TOKEN: ${{ secrets.WOLFSTAR_TOKEN || github.token }}
+                  GH_TOKEN: ${{ github.token }}
+                  PR: ${{ github.event.pull_request.number }}
                   REPO: ${{ github.repository }}
                   BRANCH: ${{ github.event.pull_request.head.ref }}
               run: |
                   set -euo pipefail
-                  auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+                  auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
                   echo "::add-mask::$auth"
                   git -c core.hooksPath=/dev/null -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" \
                       push "https://github.com/$REPO.git" "HEAD:refs/heads/$BRANCH"
+                  gh workflow run ci.yml --repo "$REPO" --ref "$BRANCH" --field "pull-request-number=$PR"
