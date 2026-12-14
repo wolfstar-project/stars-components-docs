@@ -1,0 +1,321 @@
+---
+title: 'Class: ClientManager'
+description: 'Serves several Discord applications from one endpoint: each path routes to its own Client, which verifies the request with its own public key and run… (@wolfstar/http-framework)'
+hidden: true
+---
+
+import { ApiHeader, ApiMember, ApiParam, ApiParams, ApiSignature } from '/snippets/api-reference.jsx';
+
+<ApiHeader
+	kind="class"
+	badges={['since 7.1.0']}
+	source={{
+		url: 'https://github.com/wolfstar-project/stars-components/blob/34801e6e1a835a1c066888ebe07330293fcc9701/packages/http-framework/src/lib/ClientManager.ts#L34',
+		label: 'packages/http-framework/src/lib/ClientManager.ts:34'
+	}}
+	packageName="@wolfstar/http-framework"
+	packageHref="/documentation/api/http-framework"
+/>
+
+Serves several Discord applications from one endpoint: each path routes to its own [Client](/documentation/api/http-framework/classes/Client), which verifies
+the request with its own public key and runs its own pieces with its own token. A request signed for one
+application and sent to another application's path is rejected with `401`.
+
+Every client but one must be [isolated](/documentation/api/http-framework/interfaces/ClientOptions#isolated), since a client that is not writes the global
+`container`. The routes are static: add, replace or remove them through [ClientManager#set](/documentation/api/http-framework/classes/ClientManager#set) and
+[ClientManager#remove](/documentation/api/http-framework/classes/ClientManager#remove).
+
+Like [Client#fetch](/documentation/api/http-framework/classes/Client#fetch), the manager does not run the clients' `postListen` hooks nor
+[ClientOptions.commands](/documentation/api/http-framework/interfaces/ClientOptions#commands)'s registration on start: call `client.registry.sync()` for each client once its pieces
+are loaded.
+
+<ApiSignature tokens={['class ClientManager']} />
+
+**Example**
+
+```typescript
+const alpha = new Client({ isolated: true, discordToken: ALPHA_TOKEN, discordPublicKey: ALPHA_KEY });
+const beta = new Client({ isolated: true, discordToken: BETA_TOKEN, discordPublicKey: BETA_KEY });
+await alpha.load({ baseUserDirectory: new URL('alpha/', import.meta.url) });
+await beta.load({ baseUserDirectory: new URL('beta/', import.meta.url) });
+
+const manager = new ClientManager({ routes: { '/alpha': alpha, '/beta': beta } });
+await manager.listen({ port: 3000 });
+```
+
+## Constructors
+
+### Constructor
+
+<ApiMember kind="constructor" source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/34801e6e1a835a1c066888ebe07330293fcc9701/packages/http-framework/src/lib/ClientManager.ts#L38', label: 'packages/http-framework/src/lib/ClientManager.ts:38' }}>
+
+<ApiSignature
+	tokens={[
+		'new ClientManager(options: ',
+		['ClientManagerOptions', '/documentation/api/http-framework/interfaces/ClientManagerOptions'],
+		' = {}): ',
+		['ClientManager', '/documentation/api/http-framework/classes/ClientManager']
+	]}
+/>
+
+<ApiParams title="Parameters">
+
+<ApiParam name="options" type={[['ClientManagerOptions', '/documentation/api/http-framework/interfaces/ClientManagerOptions']]} defaultValue={'{}'} />
+
+</ApiParams>
+
+</ApiMember>
+
+## Properties
+
+### server
+
+<ApiMember
+	kind="property"
+	signature={[
+		'server: ',
+		['Server', 'https://nodejs.org/api/http.html#class-httpserver'],
+		'<typeof ',
+		['IncomingMessage', 'https://nodejs.org/api/http.html#class-httpincomingmessage'],
+		', typeof ',
+		['ServerResponse', 'https://nodejs.org/api/http.html#class-httpserverresponse'],
+		'> | null'
+	]}
+	source={{
+		url: 'https://github.com/wolfstar-project/stars-components/blob/34801e6e1a835a1c066888ebe07330293fcc9701/packages/http-framework/src/lib/ClientManager.ts#L35',
+		label: 'packages/http-framework/src/lib/ClientManager.ts:35'
+	}}
+/>
+
+## Accessors
+
+### routes
+
+<ApiMember kind="accessor" signature={['get routes(): ReadonlyMap<string, ', ['Client', '/documentation/api/http-framework/classes/Client'], '>']} source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/34801e6e1a835a1c066888ebe07330293fcc9701/packages/http-framework/src/lib/ClientManager.ts#L45', label: 'packages/http-framework/src/lib/ClientManager.ts:45' }}>
+
+The routes, keyed by path.
+
+</ApiMember>
+
+## Methods
+
+### destroy()
+
+<ApiMember kind="method" source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/34801e6e1a835a1c066888ebe07330293fcc9701/packages/http-framework/src/lib/ClientManager.ts#L130', label: 'packages/http-framework/src/lib/ClientManager.ts:130' }}>
+
+<ApiSignature
+	tokens={['destroy(): ', ['Promise', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise'], '<void>']}
+/>
+
+Closes the server [ClientManager#listen](/documentation/api/http-framework/classes/ClientManager#listen) opened and destroys every routed client.
+
+<ApiParams title="Returns">
+
+<ApiParam type={[['Promise', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise'], '<void>']} />
+
+</ApiParams>
+
+</ApiMember>
+
+### fetch()
+
+<ApiMember kind="method" source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/34801e6e1a835a1c066888ebe07330293fcc9701/packages/http-framework/src/lib/ClientManager.ts#L103', label: 'packages/http-framework/src/lib/ClientManager.ts:103' }}>
+
+<ApiSignature
+	tokens={[
+		'fetch(request: ',
+		['Request', 'https://developer.mozilla.org/en-US/docs/Web/API/Request'],
+		'): ',
+		['Promise', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise'],
+		'<',
+		['Response', 'https://developer.mozilla.org/en-US/docs/Web/API/Response'],
+		'>'
+	]}
+/>
+
+Handles a Web `Request` by handing it to the client routed to its path, see [Client#fetch](/documentation/api/http-framework/classes/Client#fetch).
+
+<ApiParams title="Parameters">
+
+<ApiParam name="request" type={[['Request', 'https://developer.mozilla.org/en-US/docs/Web/API/Request']]}>
+
+The interaction request.
+
+</ApiParam>
+
+</ApiParams>
+
+<ApiParams title="Returns">
+
+<ApiParam type={[['Promise', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise'], '<', ['Response', 'https://developer.mozilla.org/en-US/docs/Web/API/Response'], '>']}>
+
+The client's response, or `404` when no client is routed to the path.
+
+</ApiParam>
+
+</ApiParams>
+
+</ApiMember>
+
+### get()
+
+<ApiMember kind="method" source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/34801e6e1a835a1c066888ebe07330293fcc9701/packages/http-framework/src/lib/ClientManager.ts#L54', label: 'packages/http-framework/src/lib/ClientManager.ts:54' }}>
+
+<ApiSignature tokens={['get(path: string): ', ['Client', '/documentation/api/http-framework/classes/Client'], ' | null']} />
+
+Gets the client a path routes to.
+
+<ApiParams title="Parameters">
+
+<ApiParam name="path" type={['string']}>
+
+The path.
+
+</ApiParam>
+
+</ApiParams>
+
+<ApiParams title="Returns">
+
+<ApiParam type={[['Client', '/documentation/api/http-framework/classes/Client'], ' | null']}>
+
+The client, or `null` when nothing is routed there.
+
+</ApiParam>
+
+</ApiParams>
+
+</ApiMember>
+
+### listen()
+
+<ApiMember kind="method" source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/34801e6e1a835a1c066888ebe07330293fcc9701/packages/http-framework/src/lib/ClientManager.ts#L119', label: 'packages/http-framework/src/lib/ClientManager.ts:119' }}>
+
+<ApiSignature
+	tokens={[
+		'listen(options: ',
+		['ClientManagerListenOptions', '/documentation/api/http-framework/interfaces/ClientManagerListenOptions'],
+		'): ',
+		['Promise', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise'],
+		'<',
+		['Server', 'https://nodejs.org/api/http.html#class-httpserver'],
+		'<typeof ',
+		['IncomingMessage', 'https://nodejs.org/api/http.html#class-httpincomingmessage'],
+		', typeof ',
+		['ServerResponse', 'https://nodejs.org/api/http.html#class-httpserverresponse'],
+		'>>'
+	]}
+/>
+
+Starts a `node:http` server routing every request through [ClientManager#fetch](/documentation/api/http-framework/classes/ClientManager#fetch).
+
+<ApiParams title="Parameters">
+
+<ApiParam name="options" type={[['ClientManagerListenOptions', '/documentation/api/http-framework/interfaces/ClientManagerListenOptions']]}>
+
+The listen options.
+
+</ApiParam>
+
+</ApiParams>
+
+<ApiParams title="Returns">
+
+<ApiParam
+	type={[
+		['Promise', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise'],
+		'<',
+		['Server', 'https://nodejs.org/api/http.html#class-httpserver'],
+		'<typeof ',
+		['IncomingMessage', 'https://nodejs.org/api/http.html#class-httpincomingmessage'],
+		', typeof ',
+		['ServerResponse', 'https://nodejs.org/api/http.html#class-httpserverresponse'],
+		'>>'
+	]}
+/>
+
+</ApiParams>
+
+</ApiMember>
+
+### remove()
+
+<ApiMember kind="method" source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/34801e6e1a835a1c066888ebe07330293fcc9701/packages/http-framework/src/lib/ClientManager.ts#L89', label: 'packages/http-framework/src/lib/ClientManager.ts:89' }}>
+
+<ApiSignature
+	tokens={[
+		'remove(path: string): ',
+		['Promise', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise'],
+		'<boolean>'
+	]}
+/>
+
+Stops routing a path and destroys its client, unless it is still routed elsewhere. The other clients keep
+serving their interactions.
+
+<ApiParams title="Parameters">
+
+<ApiParam name="path" type={['string']}>
+
+The path to remove.
+
+</ApiParam>
+
+</ApiParams>
+
+<ApiParams title="Returns">
+
+<ApiParam type={[['Promise', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise'], '<boolean>']}>
+
+Whether a client was routed there.
+
+</ApiParam>
+
+</ApiParams>
+
+</ApiMember>
+
+### set()
+
+<ApiMember kind="method" source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/34801e6e1a835a1c066888ebe07330293fcc9701/packages/http-framework/src/lib/ClientManager.ts#L65', label: 'packages/http-framework/src/lib/ClientManager.ts:65' }}>
+
+<ApiSignature
+	tokens={[
+		'set(path: `/${string}`, client: ',
+		['Client', '/documentation/api/http-framework/classes/Client'],
+		'): ',
+		['Promise', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise'],
+		'<void>'
+	]}
+/>
+
+Routes a path to a client. A client already routed to that path is replaced and destroyed, which is how one
+application is reconfigured without touching the others.
+
+<ApiParams title="Parameters">
+
+<ApiParam name="path" type={['`/${string}`']}>
+
+The path Discord posts this application's interactions to.
+
+</ApiParam>
+
+<ApiParam name="client" type={[['Client', '/documentation/api/http-framework/classes/Client']]}>
+
+The client serving it.
+
+</ApiParam>
+
+</ApiParams>
+
+<ApiParams title="Returns">
+
+<ApiParam type={[['Promise', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise'], '<void>']}>
+
+A promise resolving once the replaced client, if any, was destroyed.
+
+</ApiParam>
+
+</ApiParams>
+
+</ApiMember>

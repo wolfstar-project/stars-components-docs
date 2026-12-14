@@ -10,8 +10,8 @@ import { ApiHeader, ApiParam, ApiParams, ApiSignature } from '/snippets/api-refe
 	kind="function"
 	badges={['since 6.3.0']}
 	source={{
-		url: 'https://github.com/wolfstar-project/stars-components/blob/3eb21977518b9391dfb5f3090a8423a4eeafbc46/packages/http-framework/src/lib/utils/preconditions.ts#L259',
-		label: 'packages/http-framework/src/lib/utils/preconditions.ts:259'
+		url: 'https://github.com/wolfstar-project/stars-components/blob/34801e6e1a835a1c066888ebe07330293fcc9701/packages/http-framework/src/lib/utils/preconditions.ts#L262',
+		label: 'packages/http-framework/src/lib/utils/preconditions.ts:262'
 	}}
 	packageName="@wolfstar/http-framework"
 	packageHref="/documentation/api/http-framework"
@@ -28,7 +28,9 @@ then the entries of its `preconditions` option, stopping at the first denial.
 		['PreconditionKind', '/documentation/api/http-framework/type-aliases/PreconditionKind'],
 		',\n  interaction: ',
 		['PreconditionInteraction', '/documentation/api/http-framework/type-aliases/PreconditionInteraction'],
-		'\n): ',
+		',\n  store: ',
+		['PreconditionStore', '/documentation/api/http-framework/classes/PreconditionStore'],
+		' = ...\n): ',
 		['Promise', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise'],
 		'<',
 		['Result', 'https://www.sapphirejs.dev/docs/Reference/result/classes/Result'],
@@ -68,6 +70,13 @@ What is being run.
 <ApiParam name="interaction" type={[['PreconditionInteraction', '/documentation/api/http-framework/type-aliases/PreconditionInteraction']]}>
 
 The interaction being handled.
+
+</ApiParam>
+
+<ApiParam name="store" type={[['PreconditionStore', '/documentation/api/http-framework/classes/PreconditionStore']]} defaultValue="...">
+
+The preconditions store to read: the one of the client that received the interaction. Defaults to the
+store of the container `target` was loaded into.
 
 </ApiParam>
 

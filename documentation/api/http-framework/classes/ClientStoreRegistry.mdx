@@ -1,0 +1,147 @@
+---
+title: 'Class: ClientStoreRegistry'
+description: 'The store registry of an isolated Client. (@wolfstar/http-framework)'
+hidden: true
+---
+
+import { ApiHeader, ApiHierarchy, ApiMember, ApiParam, ApiParams, ApiSignature } from '/snippets/api-reference.jsx';
+
+<ApiHeader
+	kind="class"
+	badges={['since 7.1.0']}
+	source={{
+		url: 'https://github.com/wolfstar-project/stars-components/blob/34801e6e1a835a1c066888ebe07330293fcc9701/packages/http-framework/src/lib/utils/isolation.ts#L17',
+		label: 'packages/http-framework/src/lib/utils/isolation.ts:17'
+	}}
+	packageName="@wolfstar/http-framework"
+	packageHref="/documentation/api/http-framework"
+/>
+
+The store registry of an isolated [Client](/documentation/api/http-framework/classes/Client). A store registered here reads the client's container through
+`store.container`, and so do the framework's pieces loaded into it (`piece.container`), instead of the global one.
+
+<ApiSignature tokens={['class ClientStoreRegistry extends StoreRegistry']} />
+
+<ApiHierarchy extends={[['StoreRegistry']]} />
+
+## Constructors
+
+### Constructor
+
+<ApiMember kind="constructor" source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/34801e6e1a835a1c066888ebe07330293fcc9701/packages/http-framework/src/lib/utils/isolation.ts#L20', label: 'packages/http-framework/src/lib/utils/isolation.ts:20' }}>
+
+<ApiSignature
+	tokens={['new ClientStoreRegistry(owner: Container): ', ['ClientStoreRegistry', '/documentation/api/http-framework/classes/ClientStoreRegistry']]}
+/>
+
+<ApiParams title="Parameters">
+
+<ApiParam name="owner" type={['Container']} />
+
+</ApiParams>
+
+</ApiMember>
+
+## Methods
+
+### deregister()
+
+<ApiMember kind="method" source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/34801e6e1a835a1c066888ebe07330293fcc9701/packages/http-framework/src/lib/utils/isolation.ts#L32', label: 'packages/http-framework/src/lib/utils/isolation.ts:32' }}>
+
+<ApiSignature
+	tokens={[
+		'deregister<T extends Piece<PieceOptions, keyof ',
+		['StoreRegistryEntries', '/documentation/api/http-framework/interfaces/StoreRegistryEntries'],
+		'>>(store: Store<T>): this'
+	]}
+/>
+
+Deregisters a store.
+
+Added in version 2.1.0.
+
+<ApiParams title="Type Parameters">
+
+<ApiParam
+	name="T"
+	type={['extends Piece<PieceOptions, keyof ', ['StoreRegistryEntries', '/documentation/api/http-framework/interfaces/StoreRegistryEntries'], '>']}
+/>
+
+</ApiParams>
+
+<ApiParams title="Parameters">
+
+<ApiParam name="store" type={['Store<T>']}>
+
+The store to deregister.
+
+</ApiParam>
+
+</ApiParams>
+
+<ApiParams title="Returns">
+
+<ApiParam type={['this']} />
+
+</ApiParams>
+
+</ApiMember>
+
+### register()
+
+<ApiMember kind="method" source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/34801e6e1a835a1c066888ebe07330293fcc9701/packages/http-framework/src/lib/utils/isolation.ts#L25', label: 'packages/http-framework/src/lib/utils/isolation.ts:25' }}>
+
+<ApiSignature
+	tokens={[
+		'register<T extends Piece<PieceOptions, keyof ',
+		['StoreRegistryEntries', '/documentation/api/http-framework/interfaces/StoreRegistryEntries'],
+		'>>(store: Store<T>): this'
+	]}
+/>
+
+Registers a store.
+
+- This method will allow `StoreRegistry` to manage the store, meaning:
+    - `StoreRegistry.registerPath` will call the store's
+      `registerPath` method on call.
+    - `StoreRegistry.load` will call the store's `load` method on call.
+    - `StoreRegistry.loadPiece` will call the store's `loadPiece` method
+      on call.
+- This will also add all the manually registered pieces by `StoreRegistry.loadPiece` in the store.
+
+It is generally recommended to register a store as early as possible, before any of the aforementioned methods
+are called, otherwise you will have to manually call the aforementioned methods for the store to work properly.
+
+If there were manually registered pieces for this store with `StoreRegistry.loadPiece`, this method
+will add them to the store and delete the queue. Note, however, that this method will not call the store's
+`loadPiece` method, and as such, the pieces will not be loaded until
+`Store.loadAll` is called.
+
+Added in version 2.1.0.
+
+<ApiParams title="Type Parameters">
+
+<ApiParam
+	name="T"
+	type={['extends Piece<PieceOptions, keyof ', ['StoreRegistryEntries', '/documentation/api/http-framework/interfaces/StoreRegistryEntries'], '>']}
+/>
+
+</ApiParams>
+
+<ApiParams title="Parameters">
+
+<ApiParam name="store" type={['Store<T>']}>
+
+The store to register.
+
+</ApiParam>
+
+</ApiParams>
+
+<ApiParams title="Returns">
+
+<ApiParam type={['this']} />
+
+</ApiParams>
+
+</ApiMember>
