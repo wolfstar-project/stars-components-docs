@@ -317,9 +317,8 @@ fails, `publish` rejects with an `HttpBrokerError`. Narrow it with `isHttpBroker
 `queue-full`, `rejected` (with the response `status`), or `exhausted` (with the number of `attempts`).
 
 <Warning>
-	With `concurrency: 1`, one delivery that waits for a retry holds up every dispatch behind it. When more than
-	`maxQueue` deliveries wait, `publish` rejects with `queue-full` and those dispatches are lost. Raise `concurrency` on
-	a busy bot if it can give up the dispatch order.
+	With `concurrency: 1`, one delivery that waits for a retry holds up every dispatch behind it. When more than `maxQueue` deliveries wait, `publish`
+	rejects with `queue-full` and those dispatches are lost. Raise `concurrency` on a busy bot if it can give up the dispatch order.
 </Warning>
 
 ### Receiver options
@@ -344,9 +343,9 @@ Every delivery is a `POST` with an `X-Wolfstar-Event-Id` header (stable across r
 Listeners only run for a verified delivery.
 
 <Warning>
-	Keep listeners idempotent. A listener that runs longer than the sender's `timeout` makes the sender retry while it
-	still runs. `dedupe` drops a repeated event ID and makes a retry wait for the attempt still running, but it keeps the
-	IDs in the memory of one process or isolate, so a restart or another isolate forgets them.
+	Keep listeners idempotent. A listener that runs longer than the sender's `timeout` makes the sender retry while it still runs. `dedupe` drops a
+	repeated event ID and makes a retry wait for the attempt still running, but it keeps the IDs in the memory of one process or isolate, so a restart
+	or another isolate forgets them.
 </Warning>
 
 ### Redis Streams or HTTP
