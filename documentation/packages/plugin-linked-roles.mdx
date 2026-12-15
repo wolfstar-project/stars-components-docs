@@ -1,0 +1,205 @@
+---
+title: '@wolfstar/plugin-linked-roles'
+description: 'Grant Discord Linked Roles from an HTTP Framework bot: typed metadata, a metadata deploy, and a signed OAuth2 verification flow.'
+---
+
+<CodeGroup>
+
+```bash npm
+npm install @wolfstar/plugin-linked-roles @wolfstar/plugin-api @wolfstar/kit
+```
+
+```bash pnpm
+pnpm add @wolfstar/plugin-linked-roles @wolfstar/plugin-api @wolfstar/kit
+```
+
+```bash yarn
+yarn add @wolfstar/plugin-linked-roles @wolfstar/plugin-api @wolfstar/kit
+```
+
+```bash bun
+bun add @wolfstar/plugin-linked-roles @wolfstar/plugin-api @wolfstar/kit
+```
+
+</CodeGroup>
+
+<CardGroup cols={2}>
+	<Card title="npm" icon="npm" horizontal href="https://npmx.dev/package/@wolfstar/plugin-linked-roles"></Card>
+	<Card title="Source" icon="github" horizontal href="https://github.com/wolfstar-project/plugins/tree/main/packages/plugin-linked-roles"></Card>
+</CardGroup>
+
+<Tip>See the [Plugins guide](/guide/concepts/plugins) for how plugins from wolfstar-project/plugins fit alongside the core framework.</Tip>
+
+## Description
+
+`@wolfstar/plugin-linked-roles` lets a guild give roles to the members whose account meets a condition of yours, such as
+a level, a subscription, or a date. It uses Discord's
+[Linked Roles](https://discord.com/developers/docs/tutorials/configuring-app-metadata-for-linked-roles). The plugin:
+
+- publishes the metadata fields of your application with `container.linkedRoles.deploy()`,
+- serves the Linked Roles Verification URL, which sends the user to Discord's consent screen,
+- serves the OAuth2 redirect, which resolves the user, asks your **checkers** for their values, and stores them on their
+  Discord profile.
+
+The routes are `Route` pieces of [`@wolfstar/plugin-api`](/documentation/packages/plugin-api), so register that plugin
+too. Without it, the plugin throws when the client loads.
+
+The plugin requires Node.js 24 or newer, `@wolfstar/http-framework` 6.1.0 or later and `@wolfstar/plugin-api` 4.
+
+## Setting up the application
+
+`baseUrl` is the public URL the API server is reachable at, **including its `prefix`**. With `prefix: '/api'` on
+`https://bot.example.com`, it is `https://bot.example.com/api`. Discord only accepts HTTPS redirects, except for
+`localhost`.
+
+1. Create an application in the [Discord developer portal](https://discord.com/developers/applications).
+2. Under **OAuth2**, copy the client secret, and add `{baseUrl}/linked-roles/callback` to the redirects.
+3. Under **General Information**, set the **Linked Roles Verification URL** to `{baseUrl}/linked-roles/verify-user`.
+4. Run `container.linkedRoles.deploy()` once, and again whenever the metadata changes. See
+   [Publishing the metadata](#publishing-the-metadata).
+
+## Registering the plugin
+
+Declare the metadata with `defineMetadata`, then pass `linkedRoles()` to the client next to the API plugin:
+
+```ts
+import { Client } from '@wolfstar/http-framework';
+import apiPlugin from '@wolfstar/plugin-api/plugin';
+import { defineMetadata, linkedRoles, MetadataType } from '@wolfstar/plugin-linked-roles';
+
+const metadata = defineMetadata([
+	{ key: 'level', name: 'Level', description: 'Level at least', type: MetadataType.IntegerGreaterThanOrEqual },
+	{ key: 'premium', name: 'Premium', description: 'Is premium', type: MetadataType.BooleanEqual }
+]);
+
+const client = new Client({
+	plugins: [
+		apiPlugin({ prefix: '/api' }),
+		linkedRoles({
+			baseUrl: 'https://bot.example.com/api',
+			metadata,
+			checkers: {
+				level: async (userId) => (await getLevel(userId)) ?? 0,
+				premium: async (userId) => isPremium(userId)
+			}
+		})
+	]
+});
+```
+
+A checker receives the Discord user ID and returns the value of its key for that user.
+
+### Typed metadata
+
+`defineMetadata` keeps the keys and types literal, so `checkers` must cover **every key**, with the type of its
+`MetadataType`:
+
+| `MetadataType`                                                                           | Checker returns      |
+| ---------------------------------------------------------------------------------------- | -------------------- |
+| `BooleanEqual`, `BooleanNotEqual`                                                        | a `boolean`          |
+| `IntegerLessThanOrEqual`, `IntegerGreaterThanOrEqual`, `IntegerEqual`, `IntegerNotEqual` | a safe integer       |
+| `DatetimeLessThanOrEqual`, `DatetimeGreaterThanOrEqual`                                  | an ISO 8601 `string` |
+
+A missing checker or a value of the wrong type does not compile. The plugin checks the values again at runtime. A
+value that does not fit its type fails the callback instead of being published.
+
+Discord allows five metadata fields per application. A `key` is 1 to 50 characters of `a-z`, `0-9` or `_`. A key that
+does not fit, a duplicate key, or a sixth field throws when the client starts. The plugin cuts a `name` to 100
+characters and a `description` to 200.
+
+### Options
+
+| Option          | Default                                            | Description                                                                               |
+| --------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `metadata`      | —                                                  | The metadata fields, declared with `defineMetadata`.                                      |
+| `checkers`      | —                                                  | One function per metadata key, resolving its value for a user.                            |
+| `baseUrl`       | `LINKED_ROLES_BASE_URL`                            | The public URL of the API server, including its `prefix`.                                 |
+| `clientSecret`  | `DISCORD_CLIENT_SECRET`                            | The OAuth2 client secret of the application.                                              |
+| `stateSecret`   | `LINKED_ROLES_STATE_SECRET`                        | The key the OAuth2 `state` is signed with. At least 32 characters, same on every process. |
+| `stateTtl`      | `600000`                                           | How long a verification may take, in milliseconds.                                        |
+| `deploySecret`  | `LINKED_ROLES_DEPLOY_SECRET`                       | At least 32 characters. Registers `POST /linked-roles/deploy` when set.                   |
+| `applicationId` | The ID of the client                               | The ID of the application.                                                                |
+| `botToken`      | `ClientOptions.discordToken`, then `DISCORD_TOKEN` | The bot token used to publish the metadata.                                               |
+| `platformName`  | `"Linked Roles"`                                   | The name of the connection on the user's profile, cut to 50 characters.                   |
+
+A missing `baseUrl`, `clientSecret` or `stateSecret`, a secret shorter than 32 characters, or a missing checker throws
+a `TypeError` when the client initializes. `ClientOptions.linkedRoles` is merged over the options given to the plugin.
+
+### With the `stars` CLI
+
+List the package in `modules` and set its options under the `linkedRoles` key. The module is the package root, so list
+`@wolfstar/plugin-linked-roles` itself. It needs [`@wolfstar/kit`](/documentation/packages/kit) at `^0.2.0 || ^0.3.0`,
+and `@wolfstar/plugin-api` must be listed too:
+
+```ts stars.config.ts
+import { defineConfig } from '@wolfstar/http-framework/config';
+import type {} from '@wolfstar/plugin-linked-roles'; // types the `linkedRoles` key in `defineConfig`
+
+export default defineConfig({
+	modules: ['@wolfstar/plugin-api/module', '@wolfstar/plugin-linked-roles'],
+	api: { prefix: '/api' },
+	linkedRoles: {
+		baseUrl: 'https://bot.example.com/api',
+		metadata: [{ key: 'premium', name: 'Premium', description: 'Is premium', type: 7 }]
+	}
+});
+```
+
+The `[specifier, options]` tuple of `modules` still works. Its options are merged over the `linkedRoles` key, so they win.
+
+The CLI writes options from `stars.config` into the built entry, so they must be JSON-serialisable and **must not hold
+secrets**. Leave `clientSecret`, `stateSecret` and `deploySecret` to their environment variables. Checkers are
+functions, so give them through `ClientOptions.linkedRoles`, typed with `defineCheckers`:
+
+```ts
+import { Client } from '@wolfstar/http-framework';
+import { defineCheckers } from '@wolfstar/plugin-linked-roles';
+
+const checkers = defineCheckers(metadata, { premium: (userId) => isPremium(userId) });
+const client = new Client({ linkedRoles: { checkers } });
+```
+
+Use either `modules` or `plugins`, not both. The `@wolfstar/plugin-linked-roles/register` entrypoint exists for the CLI
+and does nothing.
+
+## Publishing the metadata
+
+Call `container.linkedRoles.deploy()` from a script or on start up. It replaces the metadata fields of the application
+with your definitions, using the bot token.
+
+```ts
+import { container } from '@wolfstar/http-framework';
+
+await container.linkedRoles.deploy();
+```
+
+When you set a `deploySecret`, the plugin also registers `POST {baseUrl}/linked-roles/deploy`. A request with
+`Authorization: Bearer <deploySecret>` publishes the metadata and answers `204`. Any other request gets `401`. Without a
+`deploySecret`, the route does not exist.
+
+## The verification flow
+
+1. A member opens the Linked Roles Verification URL from Discord. `GET {baseUrl}/linked-roles/verify-user` sets a
+   `linked_roles_state` cookie and redirects to Discord's consent screen with the `identify` and
+   `role_connections.write` scopes.
+2. Discord redirects back to `GET {baseUrl}/linked-roles/callback`. The plugin checks the `state` and the `code`,
+   exchanges the code, runs each checker for the user, and stores the values on their profile.
+
+The OAuth2 `state` is signed with `stateSecret`, bound to the cookie of the browser that started the flow, single use,
+and expires after `stateTtl`. The callback answers `400` when the `code` or `state` is missing, and `403` when the `state`
+is forged, mismatched, expired or replayed. In both cases, nothing is sent to Discord. A checker that throws or returns a
+wrong value answers `500`, and a Discord API failure answers `502`.
+
+## Security notes
+
+- The plugin never logs tokens, codes or secrets. The access token lives only for the length of the callback: nothing is
+  stored, and the refresh token is dropped.
+- A failed Discord call is logged with its status and error code only.
+- Replay protection keeps the verified states in memory, so it is per process. Across several processes, the cookie
+  still ties a state to one browser, and the signature and the TTL still apply.
+
+<img src="https://npmx.dev/api/registry/badge/version/@wolfstar/plugin-linked-roles" alt="version" />
+
+<img src="https://npmx.dev/api/registry/badge/downloads/@wolfstar/plugin-linked-roles" alt="downloads" />
+
+<img src={'https://img.shields.io/github/license/wolfstar-project/plugins?style=flat-square&color=informational'} alt="license" />
