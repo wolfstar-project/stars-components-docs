@@ -41,6 +41,9 @@ connection.
 Unlike Redis Pub/Sub, entries survive a worker being down (`XADD` and `XREADGROUP` instead of `PUBLISH`). Unlike a
 plain `XREAD`, workers share the load through a consumer group instead of each receiving every message.
 
+For a bot with no Redis shared with the gateway process, the [HTTP transport](#http-transport) delivers gateway
+dispatches over signed HTTP requests instead.
+
 ## Producer
 
 ```ts
@@ -193,7 +196,8 @@ listeners idempotent.
 with the same structures and `old` arguments, as if the dispatch happened in-process. Use it when you want to run
 gateway listeners on workers instead of on the process connected to Discord.
 
-Both clients must use the same [`@wolfstar/plugin-cache`](/documentation/packages/plugin-cache) Redis cache.
+Both clients must use the same [`@wolfstar/plugin-cache`](/documentation/packages/plugin-cache) Redis cache. Without a
+shared Redis, use the [HTTP transport](#http-transport).
 
 ```ts
 import { BrokerConsumer, createBroker, forwardGatewayDispatches, replayGatewayDispatches } from '@wolfstar/plugin-broker';
@@ -256,6 +260,106 @@ these fields, and consumers that ignore them, work as before.
 ```ts
 await broker.publish('MESSAGE_UPDATE', payload, { state: previousMessage, shard: 0, sequence: 42 });
 ```
+
+## HTTP transport
+
+The `@wolfstar/plugin-broker/http` entry point delivers the same dispatches over signed HTTP requests instead of a Redis
+stream. Use it when your HTTP-only bot shares no Redis with the gateway process. It uses web APIs only (`fetch`,
+`Request`, `Response`, and `crypto.subtle`), so the receiver runs in Node.js and in Workers.
+
+`createHttpBroker` returns a broker you pass to `forwardGatewayDispatches`. `createHttpReceiver` returns a receiver you
+pass to `replayGatewayDispatches` in place of a `BrokerConsumer`:
+
+```ts
+// Gateway process
+import { forwardGatewayDispatches } from '@wolfstar/plugin-broker';
+import { createHttpBroker } from '@wolfstar/plugin-broker/http';
+
+const broker = createHttpBroker({
+	url: 'https://bot.example.com/gateway',
+	secret: process.env.GATEWAY_SECRET!,
+	retries: 5, // after the first attempt
+	concurrency: 1 // keeps the order, a retry holds up the next events
+});
+forwardGatewayDispatches(gatewayClient, broker, { onError: console.error });
+```
+
+```ts
+// HTTP bot, on a GatewayClient that never connects
+import { replayGatewayDispatches } from '@wolfstar/plugin-broker';
+import { createHttpReceiver } from '@wolfstar/plugin-broker/http';
+
+const receiver = createHttpReceiver({ secret: process.env.GATEWAY_SECRET!, dedupe: true });
+replayGatewayDispatches(receiver, workerClient);
+
+// Mount receiver.handle, a (request: Request) => Promise<Response> handler, on a POST route or as a Worker's fetch
+```
+
+Both sides must use the same `secret`.
+
+### Sender options
+
+| Option        | Default                         | Description                                                                                         |
+| ------------- | ------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `url`         | (required)                      | The URL the receiver is mounted on.                                                                 |
+| `secret`      | (required)                      | The secret shared with the receiver, used to sign every delivery.                                   |
+| `fetch`       | `globalThis.fetch`              | The `fetch` implementation to use.                                                                  |
+| `timeout`     | `10_000`                        | How long one attempt may take, in milliseconds.                                                     |
+| `retries`     | `5`                             | How many times a failed delivery is retried after the first attempt.                                |
+| `backoff`     | `{ initial: 500, max: 30_000 }` | The delay before the first retry and the longest delay, in milliseconds. It doubles on every retry. |
+| `concurrency` | `1`                             | How many deliveries run at the same time. `1` keeps the dispatch order.                             |
+| `maxQueue`    | `1000`                          | How many deliveries may wait for a free slot. A `publish` past this rejects.                        |
+
+`publish` creates an event ID once and sends it again on every retry. It resolves to that ID once the receiver answers
+2xx. A network error, a timeout, or a 408, 409, 425, 429, or 5xx response is retried with exponential backoff and
+jitter, and a numeric `Retry-After` header is honored up to `backoff.max`. Any other response is final. When a delivery
+fails, `publish` rejects with an `HttpBrokerError`. Narrow it with `isHttpBrokerError` and read its `failure.reason`:
+`queue-full`, `rejected` (with the response `status`), or `exhausted` (with the number of `attempts`).
+
+<Warning>
+	With `concurrency: 1`, one delivery that waits for a retry holds up every dispatch behind it. When more than `maxQueue` deliveries wait, `publish`
+	rejects with `queue-full` and those dispatches are lost. Raise `concurrency` on a busy bot if it can give up the dispatch order.
+</Warning>
+
+### Receiver options
+
+| Option        | Default         | Description                                                                                                                      |
+| ------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `secret`      | (required)      | The secret shared with the sender.                                                                                               |
+| `tolerance`   | `300`           | How far a delivery's timestamp may be from the receiver's clock, in seconds.                                                     |
+| `maxBodySize` | `1_048_576`     | The largest body accepted, in bytes.                                                                                             |
+| `dedupe`      | `false`         | Skips a delivery whose event ID was already handled. Pass `{ ttl, maxSize }` to tune it (defaults: `300` seconds, `10_000` IDs). |
+| `onError`     | `console.error` | Called with the error and the `BrokerMessage` when a listener throws.                                                            |
+
+Every delivery is a `POST` with an `X-Wolfstar-Event-Id` header (stable across retries), `X-Wolfstar-Attempt`,
+`X-Wolfstar-Timestamp`, and an HMAC-SHA256 `X-Wolfstar-Signature`. `receiver.handle` answers:
+
+- `405` for a method other than `POST`.
+- `413` for a body over `maxBodySize`. The sender does not retry it.
+- `401` for a missing or bad signature, or a timestamp outside `tolerance`.
+- `400` for a malformed body.
+- `204` once every listener has resolved, or `500` when one of them threw, so the sender retries the delivery.
+
+Listeners only run for a verified delivery.
+
+<Warning>
+	Keep listeners idempotent. A listener that runs longer than the sender's `timeout` makes the sender retry while it still runs. `dedupe` drops a
+	repeated event ID and makes a retry wait for the attempt still running, but it keeps the IDs in the memory of one process or isolate, so a restart
+	or another isolate forgets them.
+</Warning>
+
+### Redis Streams or HTTP
+
+| Behavior        | Redis Streams                                    | HTTP                                                                     |
+| --------------- | ------------------------------------------------ | ------------------------------------------------------------------------ |
+| Persistence     | The stream, until trimmed                        | None: a delivery that fails every retry is lost                          |
+| Consumer groups | Yes                                              | No: one URL, the platform balances load                                  |
+| Delivery        | At least once, redelivered until `maxDeliveries` | At least once, up to `retries`                                           |
+| Ordering        | One consumer replays in order                    | Only with `concurrency: 1` and no failure                                |
+| Dead letters    | `deadLetterStream`                               | `onError` on the producer                                                |
+| Shared cache    | Workers share the producer's cache               | None: relations resolve from the receiver's own cache, `old` still works |
+
+Keep Redis Streams when you need persistence or consumer groups. Existing Redis Streams setups work as before.
 
 ## BrokerListener piece
 
