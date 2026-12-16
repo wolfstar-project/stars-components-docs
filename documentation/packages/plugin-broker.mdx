@@ -61,33 +61,13 @@ await broker.publish('messageCreate', payload);
 
 ## Consumer
 
-Import the `register` entry point before you create your `Client`, then configure `broker` on it. The consumer starts
-automatically once the client starts listening:
+The consumer runs through the plugin. It starts automatically once the client starts listening (`postListen`).
+`@wolfstar/plugin-broker` 0.11.0 removes the `@wolfstar/plugin-broker/register` entrypoint and requires
+`@wolfstar/http-framework` `^6.1.0 || ^7.0.0`.
 
-```ts
-import '@wolfstar/plugin-broker/register';
-import { Client } from '@wolfstar/http-framework';
-import { Redis } from 'ioredis';
+### Activating with `modules`
 
-const client = new Client({
-	broker: {
-		redis: new Redis(process.env.REDIS_URL!),
-		stream: 'wolfstar:events',
-		group: 'workers',
-		consumer: `worker-${process.pid}`,
-		batchSize: 10,
-		block: 5_000,
-		claimIdle: 60_000,
-		maxDeliveries: 5,
-		deadLetterStream: 'wolfstar:events:dead',
-		shutdownSignals: ['SIGTERM', 'SIGINT']
-	}
-});
-```
-
-## Activating with `modules`
-
-On framework 6.1 and later, list the `./module` entry in `modules` in `stars.config` instead of importing `register`.
+With the `stars` CLI, list the `./module` entry in `modules` in `stars.config`.
 It needs the optional [`@wolfstar/kit`](/documentation/packages/kit) peer dependency, at `^0.2.0 || ^0.3.0`.
 
 ```ts
@@ -109,18 +89,35 @@ TypeScript only loads that type once the module is imported, so import `@wolfsta
 
 Module options must be JSON-serialisable. `redis` is a client instance and `consumer` is per process, so neither goes under the `broker` key of `stars.config`. Set both through `ClientOptions.broker`, which is shallowly merged over the module options. `ClientOptions.broker` is currently typed as the full `BrokerConsumerOptions`, so it must still include `stream` and `group`.
 
+### `plugin` factory
+
 Without the `stars` CLI, pass the `./plugin` [`definePlugin`](/documentation/packages/http-framework#plugins) factory to the
 `plugins` client option:
 
 ```ts
+import { Client } from '@wolfstar/http-framework';
 import brokerPlugin from '@wolfstar/plugin-broker/plugin';
+import { Redis } from 'ioredis';
 
 const client = new Client({
-	plugins: [brokerPlugin({ redis, stream: 'wolfstar:events', group: 'workers', consumer: 'w1' })]
+	plugins: [
+		brokerPlugin({
+			redis: new Redis(process.env.REDIS_URL!),
+			stream: 'wolfstar:events',
+			group: 'workers',
+			consumer: `worker-${process.pid}`,
+			batchSize: 10,
+			block: 5_000,
+			claimIdle: 60_000,
+			maxDeliveries: 5,
+			deadLetterStream: 'wolfstar:events:dead',
+			shutdownSignals: ['SIGTERM', 'SIGINT']
+		})
+	]
 });
 ```
 
-Use only one of the module, the `./plugin` factory, and `register`. Combining them installs the plugin's hooks twice.
+Use either the module or the `./plugin` factory, not both. Combining them installs the plugin's hooks twice.
 
 ## Delivery guarantees
 

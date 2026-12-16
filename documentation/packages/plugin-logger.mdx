@@ -50,24 +50,12 @@ constructor, so it needs no extra dependency.
 
 ## Usage
 
-Import the `register` entry point before you create your `Client`:
-
-```ts
-import '@wolfstar/plugin-logger/register';
-import { Client, LogLevel } from '@wolfstar/http-framework';
-
-const client = new Client({
-	logger: { level: LogLevel.Debug }
-});
-
-container.logger.info('Ready');
-```
-
-Without further configuration the logger writes to `console`, like the framework's built-in one.
+Requires `@wolfstar/http-framework` `^6.1.0 || ^7.0.0`. Version 0.7.0 removes the `@wolfstar/plugin-logger/register`
+entrypoint and drops framework v3 and v5.
 
 ### Activating with `modules`
 
-On framework 6.1 and later, list the `./module` entry in `modules` in `stars.config` instead of importing `register`.
+With the `stars` CLI, list the `./module` entry in `modules` in `stars.config`.
 It needs the optional [`@wolfstar/kit`](/documentation/packages/kit) peer dependency, at `^0.2.0 || ^0.3.0`.
 
 ```ts
@@ -90,16 +78,27 @@ TypeScript only loads that type once the module is imported, so import `@wolfsta
 Module options must be JSON-serialisable. Transports are objects, so set them through `ClientOptions.logger.transports`.
 The one exception is evlog, which the module can set up for you through its [`evlog` option](#evlog-through-the-module).
 
+### `plugin` factory
+
 Without the `stars` CLI, pass the `./plugin` [`definePlugin`](/documentation/packages/http-framework#plugins) factory to the
 `plugins` client option:
 
 ```ts
+import { Client, LogLevel, container } from '@wolfstar/http-framework';
 import loggerPlugin from '@wolfstar/plugin-logger/plugin';
 
 const client = new Client({ plugins: [loggerPlugin({ level: LogLevel.Debug })] });
+
+container.logger.info('Ready');
 ```
 
-Use only one of the module, the `./plugin` factory, and `register`. Combining them installs the plugin's hooks twice.
+Without further configuration the logger writes to `console`, like the framework's built-in one.
+
+Use either the module or the `./plugin` factory, not both. Combining them installs the plugin's hooks twice.
+
+If you build with the `stars` CLI, list `@wolfstar/plugin-logger/module` in `modules` or set
+[`future.compatibilityVersion: 7`](/documentation/packages/cli#compatibility-version). Lower compatibility versions activate
+plugins through their `/register` import, which no longer exists.
 
 ## Transports
 
@@ -142,19 +141,21 @@ await myTransport.log(payload);
 everything:
 
 ```ts
-import '@wolfstar/plugin-logger/register';
 import * as Sentry from '@sentry/node';
 import { Client, LogLevel } from '@wolfstar/http-framework';
 import { ConsoleTransport, SentryTransport } from '@wolfstar/plugin-logger';
+import loggerPlugin from '@wolfstar/plugin-logger/plugin';
 
 const client = new Client({
-	logger: {
-		level: LogLevel.Debug,
-		transports: [
-			new ConsoleTransport(),
-			new SentryTransport({ client: Sentry }) // defaults to LogLevel.Error
-		]
-	}
+	plugins: [
+		loggerPlugin({
+			level: LogLevel.Debug,
+			transports: [
+				new ConsoleTransport(),
+				new SentryTransport({ client: Sentry }) // defaults to LogLevel.Error
+			]
+		})
+	]
 });
 ```
 
@@ -378,12 +379,12 @@ The transport rework changes what some backends receive and which peer dependenc
 
 ```diff
 -import { Logger, LogLevel } from '@wolfstar/logger';
-+import '@wolfstar/plugin-logger/register';
-+import { LogLevel, container } from '@wolfstar/http-framework';
++import { Client, LogLevel, container } from '@wolfstar/http-framework';
++import loggerPlugin from '@wolfstar/plugin-logger/plugin';
 
 -const logger = new Logger({ level: LogLevel.Debug });
 -logger.info('Ready');
-+const client = new Client({ logger: { level: LogLevel.Debug } });
++const client = new Client({ plugins: [loggerPlugin({ level: LogLevel.Debug })] });
 +container.logger.info('Ready');
 ```
 

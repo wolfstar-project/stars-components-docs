@@ -49,19 +49,18 @@ fetch missing data through `@discordjs/core`, which is also available as `client
 
 - Node.js `>=24.17.0`. The package builds on `@discordjs/structures`, which is only published as `dev` snapshots that
   require Node.js 24.17.
-- `@wolfstar/http-framework` `^3.4.0`, `^5.0.0`, `^6.0.0` or `^7.0.0` as a peer dependency. Framework v7 is accepted from
-  plugin 0.17.3.
+- `@wolfstar/http-framework` `^6.1.0` or `^7.0.0` as a peer dependency. Plugin 0.18.0 drops framework v3 and v5.
 - `@wolfstar/plugin-cache` if you want to cache Discord entities in Redis or resume sessions across restarts.
 
 ## No side-effect registration
 
-Unlike most plugins, `@wolfstar/plugin-gateway` is a library. Its `@wolfstar/plugin-gateway/register` entry point exists
-only so the [Stars CLI](/documentation/packages/cli) build can import it like every other plugin, and it does nothing.
-You opt in to the gateway by constructing a `GatewayClient` instead of the framework's `Client`.
+Unlike most plugins, `@wolfstar/plugin-gateway` is a library. It has no side-effect entry point: plugin 0.18.0 removes the
+no-op `@wolfstar/plugin-gateway/register` entry. You opt in to the gateway by constructing a `GatewayClient` instead of the
+framework's `Client`.
 
 ## Stars module
 
-On framework 6.1 and later, list the `./module` entry in `modules` in `stars.config` to add the package to the auto
+List the `./module` entry in `modules` in `stars.config` to add the package to the auto
 imports. It needs the optional [`@wolfstar/kit`](/documentation/packages/kit) peer dependency, at `^0.2.0 || ^0.3.0`.
 
 ```ts

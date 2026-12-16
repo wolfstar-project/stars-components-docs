@@ -44,7 +44,8 @@ a level, a subscription, or a date. It uses Discord's
 The routes are `Route` pieces of [`@wolfstar/plugin-api`](/documentation/packages/plugin-api), so register that plugin
 too. Without it, the plugin throws when the client loads.
 
-The plugin requires Node.js 24 or newer, `@wolfstar/http-framework` 6.1.0 or later and `@wolfstar/plugin-api` 4.
+The plugin requires Node.js 24 or newer, `@wolfstar/http-framework` 6.1.0 or later and `@wolfstar/plugin-api` 5.
+From plugin 0.2.0 it requires `@wolfstar/plugin-api` 5. Earlier releases also accept `@wolfstar/plugin-api` 4.
 
 ## Setting up the application
 
@@ -159,8 +160,7 @@ const checkers = defineCheckers(metadata, { premium: (userId) => isPremium(userI
 const client = new Client({ linkedRoles: { checkers } });
 ```
 
-Use either `modules` or `plugins`, not both. The `@wolfstar/plugin-linked-roles/register` entrypoint exists for the CLI
-and does nothing.
+Use either `modules` or `plugins`, not both.
 
 ## Publishing the metadata
 
