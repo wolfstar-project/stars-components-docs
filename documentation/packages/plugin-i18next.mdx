@@ -60,41 +60,11 @@ Interactions arrive over HTTP as raw payloads, so every helper operates on `disc
 pnpm add @wolfstar/http-framework @wolfstar/plugin-i18next
 ```
 
-Requires Node.js `>=24`. Version 4.0.0 drops Node.js 22.
+Requires Node.js `>=24` and `@wolfstar/http-framework` `^6.1.0 || ^7.0.0`. Version 4.0.0 drops Node.js 22.
 
 ## Usage
 
-Import the register entrypoint **before** creating the client:
-
-```typescript
-import '@wolfstar/plugin-i18next/register';
-import { Client } from '@wolfstar/http-framework';
-
-const client = new Client({
-	i18n: {
-		// Defaults to `<root>/languages`:
-		defaultLanguageDirectory: new URL('languages', import.meta.url).pathname,
-		defaultName: 'en-US',
-		defaultMissingKey: 'default:default',
-		formatters: [
-			{ name: 'uppercase', format: (value) => value.toUpperCase() },
-			{ name: 'lowercase', format: (value) => value.toLowerCase() }
-		]
-	}
-});
-```
-
-The plugin registers three hooks:
-
-| Hook                        | What it does                                                                                     |
-| --------------------------- | ------------------------------------------------------------------------------------------------ |
-| `preGenericsInitialization` | Creates the `InternationalizationHandler` and assigns it to `container.i18n`.                    |
-| `preLoad`                   | Awaits `container.i18n.init()` **before** the stores load, so command builders can be localized. |
-| `postListen`                | Starts the chokidar watcher when `i18n.hmr.enabled` is `true`.                                   |
-
-### Activating with `modules`
-
-On framework 6.1 and later, list the `./module` entry in `modules` in `stars.config` instead of importing `register`.
+With the `stars` CLI, list the `./module` entry in `modules` in `stars.config`.
 It needs the optional [`@wolfstar/kit`](/documentation/packages/kit) peer dependency, at `^0.2.0 || ^0.3.0`.
 
 ```ts
@@ -116,16 +86,40 @@ TypeScript only loads that type once the module is imported, so import `@wolfsta
 
 Module options must be JSON-serialisable. Set `fetchLanguage` and functions in `hmr.options` through `ClientOptions.i18n`, which is shallowly merged over the module options. Because the merge is shallow, an `hmr` object set there replaces the module's whole `hmr` object, so include `enabled: true` in it.
 
+### `plugin` factory
+
 Without the `stars` CLI, pass the `./plugin` [`definePlugin`](/documentation/packages/http-framework#plugins) factory to the
 `plugins` client option:
 
-```ts
+```typescript
+import { Client } from '@wolfstar/http-framework';
 import i18nPlugin from '@wolfstar/plugin-i18next/plugin';
 
-const client = new Client({ plugins: [i18nPlugin({ defaultName: 'en-US' })] });
+const client = new Client({
+	plugins: [
+		i18nPlugin({
+			// Defaults to `<root>/languages`:
+			defaultLanguageDirectory: new URL('languages', import.meta.url).pathname,
+			defaultName: 'en-US',
+			defaultMissingKey: 'default:default',
+			formatters: [
+				{ name: 'uppercase', format: (value) => value.toUpperCase() },
+				{ name: 'lowercase', format: (value) => value.toLowerCase() }
+			]
+		})
+	]
+});
 ```
 
-Use only one of the module, the `./plugin` factory, and `register`. Combining them installs the plugin's hooks twice.
+Use either the module or the `./plugin` factory, not both. Combining them installs the plugin's hooks twice.
+
+The plugin registers three hooks:
+
+| Hook                        | What it does                                                                                     |
+| --------------------------- | ------------------------------------------------------------------------------------------------ |
+| `preGenericsInitialization` | Creates the `InternationalizationHandler` and assigns it to `container.i18n`.                    |
+| `preLoad`                   | Awaits `container.i18n.init()` **before** the stores load, so command builders can be localized. |
+| `postListen`                | Starts the chokidar watcher when `i18n.hmr.enabled` is `true`.                                   |
 
 ### Languages directory
 
@@ -293,14 +287,21 @@ addition, change or deletion — including new locale directories and new namesp
 registered on i18next and become usable without a restart.
 
 `ignoreInitial` defaults to `true` so the files already on disk do not each trigger a reload on
-startup; pass `hmr.options` to override it or any other chokidar option. The watcher is exposed as
-`I18nextPlugin.watcher`, so it can be closed on shutdown:
+startup; pass `hmr.options` to override it or any other chokidar option. The `./plugin` factory
+exposes the watcher as `watcher` on the plugin it returns, so it can be closed on shutdown. It is
+`null` until `postListen` has run, and when HMR is not enabled:
 
 ```typescript
-import { I18nextPlugin } from '@wolfstar/plugin-i18next/register';
+import i18nPlugin from '@wolfstar/plugin-i18next/plugin';
 
-await I18nextPlugin.watcher?.close();
+const plugin = i18nPlugin({ hmr: { enabled: true } });
+const client = new Client({ plugins: [plugin] });
+
+await plugin.watcher?.close();
 ```
+
+A module activated through `stars.config` is built by the CLI, so there is no plugin instance to read
+the watcher from.
 
 ## Options
 
@@ -343,6 +344,20 @@ declare module 'i18next' {
 
 See the [i18next migration guide](https://www.i18next.com/misc/migration-guide#v26.x.x-to-v27.0.0) for every change in i18next 27.
 
+## Migrating from 4.x
+
+Version 5.0.0 removes the `@wolfstar/plugin-i18next/register` entrypoint and its `I18nextPlugin` class, and drops framework
+v3 and v5. The peer range is now `@wolfstar/http-framework` `^6.1.0 || ^7.0.0`.
+
+1. Upgrade `@wolfstar/http-framework` to 6.1.0 or newer.
+2. Remove `import '@wolfstar/plugin-i18next/register'`.
+3. Activate the plugin through the module or the `./plugin` factory (see [Usage](#usage)). Move the options of the `i18n` client option into the `i18n` key of `stars.config` or into the factory call.
+4. Replace `I18nextPlugin.watcher` with the `watcher` of the plugin the `./plugin` factory returns (see [Hot module replacement](#hot-module-replacement)).
+
+If you build with the `stars` CLI, list `@wolfstar/plugin-i18next/module` in `modules` or set
+[`future.compatibilityVersion: 7`](/documentation/packages/cli#compatibility-version). Lower compatibility versions activate
+plugins through their `/register` import, which no longer exists.
+
 ## Migrating from `@wolfstar/http-framework-i18n`
 
 `@wolfstar/http-framework-i18n` has been removed and is no longer maintained. This plugin
@@ -356,8 +371,8 @@ pnpm add @wolfstar/plugin-i18next
 
 ```diff
 -import { addFormatters, init, load } from "@wolfstar/http-framework-i18n";
-+import "@wolfstar/plugin-i18next/register";
  import { Client } from "@wolfstar/http-framework";
++import i18nPlugin from "@wolfstar/plugin-i18next/plugin";
 +import { fileURLToPath } from "node:url";
 
 -await load(new URL("locales", import.meta.url));
@@ -366,10 +381,12 @@ pnpm add @wolfstar/plugin-i18next
 -
 -const client = new Client();
 +const client = new Client({
-+  i18n: {
-+    defaultLanguageDirectory: fileURLToPath(new URL("languages", import.meta.url)),
-+    formatters: [{ name: "uppercase", format: (value) => value.toUpperCase() }],
-+  },
++  plugins: [
++    i18nPlugin({
++      defaultLanguageDirectory: fileURLToPath(new URL("languages", import.meta.url)),
++      formatters: [{ name: "uppercase", format: (value) => value.toUpperCase() }],
++    }),
++  ],
 +});
 ```
 
@@ -395,7 +412,7 @@ did), `supportedLanguages`, `isSupportedDiscordLocale`, `getLocalizedData`,
 [wolfstar-project/stars-components#30](https://github.com/wolfstar-project/stars-components/pull/30) and are gone here
 too — see [Migrating off `T` / `FT` / `resolve*`](#migrating-offt-%2F-ft-%2F-resolve) below.
 
-Other differences: `@wolfstar/http-framework@^3.1.0` is now a peer dependency, `i18next` moves from `^22` to `^25`, and
+Other differences: `@wolfstar/http-framework@^6.1.0 || ^7.0.0` is now a peer dependency, `i18next` moves from `^22` to `^25`, and
 the locales directory defaults to `<root>/languages` instead of an explicit path passed to `load()` — the layout itself
 is unchanged.
 

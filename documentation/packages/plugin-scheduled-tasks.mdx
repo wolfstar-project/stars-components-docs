@@ -92,7 +92,7 @@ const client = new Client({
 ```
 
 Use either `modules` or `plugins`, not both. Registering the plugin twice runs its hooks twice and starts two workers on
-the same queue. The `@wolfstar/plugin-scheduled-tasks/register` entrypoint exists for the CLI and does nothing.
+the same queue.
 
 If no `bull.connection` is set in either place, the plugin throws a `TypeError` when the client initializes.
 

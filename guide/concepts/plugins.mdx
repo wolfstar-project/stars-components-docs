@@ -8,7 +8,7 @@ Plugins are opt-in extensions for [`@wolfstar/http-framework`](/documentation/pa
 <Tip>
   **Prerequisites**
 
-Every plugin requires `@wolfstar/http-framework@^3.1.0` or newer as a peer dependency.
+Every plugin requires `@wolfstar/http-framework` `^6.1.0 || ^7.0.0` as a peer dependency.
 
 </Tip>
 
@@ -110,34 +110,21 @@ const client = new Client({
 await client.load();
 ```
 
-### The `/register` fallback
+### Removed `register` entry point
 
-The side-effecting `/register` entry point still works on framework v3, v5, and v6. Import it **before** the client is created, with configuration passed as a client option:
+Plugins no longer ship a side-effecting `/register` entry point. It was removed in `plugin-api` 5.0.0, `plugin-i18next` 5.0.0, `plugin-subcommands-advanced` 4.0.0, `plugin-broker` 0.11.0, `plugin-cache` 0.10.0, `plugin-gateway` 0.18.0, `plugin-linked-roles` 0.2.0, `plugin-logger` 0.7.0, `plugin-opentelemetry` 0.4.0, `plugin-scheduled-tasks` 0.6.0, and `plugin-sharder` 0.7.0. The same releases drop framework v3 and v5.
 
-```typescript
-import '@wolfstar/plugin-i18next/register';
-import { Client } from '@wolfstar/http-framework';
+If you import a `/register` entry, remove the import and activate the plugin through its module or its `./plugin` factory instead. Move the options you passed as a client option into the plugin's `stars.config` key or into the factory call.
 
-const client = new Client({
-	i18n: {
-		defaultLanguageDirectory: new URL('languages', import.meta.url).pathname
-	}
-});
-await client.load();
-```
-
-`@wolfstar/plugin-cache`, `@wolfstar/plugin-gateway`, and `@wolfstar/plugin-sharder` are libraries you use directly, not through `/register`. They have no hooks to install, so their `/register` entry is a no-op, and releases before `plugin-cache` 0.3.0, `plugin-gateway` 0.2.0, and `plugin-sharder` 0.1.1 ship none. Import their classes from the package root and construct them yourself.
-
-The `/register` entry of `@wolfstar/plugin-linked-roles` is also a no-op, because the plugin needs metadata and checkers. Activate it through `modules` or its `linkedRoles()` factory.
+`@wolfstar/plugin-cache`, `@wolfstar/plugin-gateway`, and `@wolfstar/plugin-sharder` are libraries with no hooks to install. Import their classes from the package root and construct them yourself.
 
 <Warning>
-	Use one activation path per plugin. The module, the `./plugin` factory, and `/register` install the same hooks, so combining them installs the
-	hooks twice. The CLI skips its injected `/register` import for packages listed in `modules`.
+	Use one activation path per plugin. The module and the `./plugin` factory install the same hooks, so combining them installs the hooks twice.
 </Warning>
 
 ### Registering only modules
 
-By default, the `stars` CLI activates every installed `@wolfstar/plugin-*` package that is not a module by injecting its `/register` import. Set `future.compatibilityVersion: 7` to let `stars.config` alone decide what registers. Only the packages in `modules`, and the modules they install, are then registered:
+Below compatibility version 7, the `stars` CLI activates installed `@wolfstar/plugin-*` packages that are not listed in `modules` through their `/register` import. Current plugin releases have no `/register` entry, so list each plugin's module in `modules`, or set `future.compatibilityVersion: 7` to let `stars.config` alone decide what registers. Only the packages in `modules`, and the modules they install, are then registered:
 
 ```typescript
 // stars.config.ts

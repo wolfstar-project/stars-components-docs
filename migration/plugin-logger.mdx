@@ -9,7 +9,7 @@ description: 'Replace the removed @wolfstar/logger with @wolfstar/plugin-logger,
 <Warning>
   **Prerequisites**
 
-`@wolfstar/plugin-logger` requires Node.js 20 or newer and `@wolfstar/http-framework@^3.4.0`.
+`@wolfstar/plugin-logger` requires Node.js 22 or newer and `@wolfstar/http-framework` `^6.1.0 || ^7.0.0`. Plugin 0.7.0 drops framework v3 and v5.
 
 </Warning>
 
@@ -59,25 +59,25 @@ Keep the plugin in `dependencies`, not `devDependencies`: it changes the logger 
 
 ## Moving Logger Setup into `Client`
 
-Replace the manually constructed logger with the `logger` client option, and read the active instance from the framework container:
+Replace the manually constructed logger with the plugin, and read the active instance from the framework container:
 
 ```diff
 -import { Logger, LogLevel } from '@wolfstar/logger';
 -import { Client } from '@wolfstar/http-framework';
-+import '@wolfstar/plugin-logger/register';
 +import { Client, LogLevel, container } from '@wolfstar/http-framework';
++import loggerPlugin from '@wolfstar/plugin-logger/plugin';
 
 -const logger = new Logger({ level: LogLevel.Debug });
 -const client = new Client();
 +const client = new Client({
-+  logger: { level: LogLevel.Debug }
++  plugins: [loggerPlugin({ level: LogLevel.Debug })]
 +});
 
 -logger.info('Bot starting');
 +container.logger.info('Bot starting');
 ```
 
-The plugin installs its logger during `preGenericsInitialization`, before the rest of the client initializes. An explicit `logger.instance` is preserved, so applications with their own `ILogger` implementation can keep it:
+The plugin installs its logger during `preGenericsInitialization`, before the rest of the client initializes. The `logger` client option is merged over the plugin options. An explicit `logger.instance` is preserved, so applications with their own `ILogger` implementation can keep it:
 
 ```typescript
 const client = new Client({
@@ -90,15 +90,15 @@ const client = new Client({
 
 ## Registering the Plugin
 
-The explicit side-effect import must run before `new Client()` when the application is built with `tsc`, uses `build.tool: 'none'`, or does not use the Stars CLI:
+Activate the plugin one way, not both:
 
-```typescript
-import '@wolfstar/plugin-logger/register';
-```
+- With the `stars` CLI, list `@wolfstar/plugin-logger/module` in `modules` in `stars.config` (see [Activating with `modules`](/documentation/packages/plugin-logger#activating-with-modules)).
+- Without it, pass the `./plugin` factory to the `plugins` client option, as shown above.
 
-With `@wolfstar/cli@0.6.0` or newer and a `tsdown` build, installed `@wolfstar/plugin-*` packages are discovered from runtime dependencies and their `/register` entrypoints are activated automatically. In that setup, remove the manual import to avoid registering the plugin twice.
-
-The CLI injects `<name>/register` only for packages whose `exports` map defines `./register`, such as `@wolfstar/plugin-logger`. `@wolfstar/plugin-cache`, `@wolfstar/plugin-gateway`, and `@wolfstar/plugin-sharder` are libraries you import directly: their current releases ship a no-op `/register` entry, and older releases without one are skipped. If a build fails with `ERR_PACKAGE_PATH_NOT_EXPORTED` on one of those packages, upgrade to `@wolfstar/cli@2.0.2` or newer, or refresh your lockfile so it resolves `@wolfstar/vite-server@0.2.2` or newer.
+Plugin 0.7.0 removes the `@wolfstar/plugin-logger/register` entrypoint. Below
+[`future.compatibilityVersion: 7`](/documentation/packages/cli#compatibility-version), the `stars` CLI activates
+installed plugins through their `/register` import, which no longer exists. List the module in `modules`, or set
+`future.compatibilityVersion: 7`.
 
 ## Configuring Transports
 
@@ -163,9 +163,9 @@ The old package re-exported `colorette` helpers. The plugin does not. If the app
 
 - [ ] `@wolfstar/logger` removed from `package.json`
 - [ ] `@wolfstar/plugin-logger` added to runtime dependencies when custom transports are needed
-- [ ] `@wolfstar/http-framework` on `^3.4.0` or newer and Node.js 20 or newer
-- [ ] Manual `new Logger(...)` replaced with the `logger` client option
+- [ ] `@wolfstar/http-framework` on 6.1.0 or newer and Node.js 22 or newer
+- [ ] Manual `new Logger(...)` replaced with the plugin and its options
 - [ ] Logger call sites use `container.logger`
-- [ ] `/register` imported before `new Client()`, or omitted when the Stars bundler auto-registers plugins
+- [ ] Plugin activated through `modules` or the `./plugin` factory, not both
 - [ ] Optional backend peer dependencies installed for every configured transport
 - [ ] Colour helpers imported directly from `colorette`

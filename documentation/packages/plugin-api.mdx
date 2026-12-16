@@ -52,32 +52,11 @@ claims every path on its port and answers 404 for anything that doesn't match. T
 pnpm add @wolfstar/plugin-api
 ```
 
-Requires Node.js `>=24` and `@wolfstar/http-framework` `^3.6.0 || ^5.0.0 || ^6.0.0 || ^7.0.0`. Framework v7 is accepted
-from plugin 4.0.2.
+Requires Node.js `>=24` and `@wolfstar/http-framework` `^6.1.0 || ^7.0.0`.
 
 ## Usage
 
-Import the side-effecting `register` entrypoint **before** you create your `Client`:
-
-```ts
-import '@wolfstar/plugin-api/register';
-import { Client } from '@wolfstar/http-framework';
-
-const client = new Client({
-	api: {
-		prefix: 'v1',
-		listenOptions: { port: 4000 },
-		origin: '*'
-	}
-});
-
-await client.load();
-await client.listen({ port: 8080 }); // interactions webhook; the API server starts right after
-```
-
-### Activating with `modules`
-
-On framework 6.1 and later, list the `./module` entry in `modules` in `stars.config` instead of importing `register`.
+With the `stars` CLI, list the `./module` entry in `modules` in `stars.config`.
 It needs the optional [`@wolfstar/kit`](/documentation/packages/kit) peer dependency, at `^0.2.0 || ^0.3.0`.
 
 ```ts
@@ -99,18 +78,26 @@ TypeScript only loads that type once the module is imported, so import `@wolfsta
 
 Module options must be JSON-serialisable. Set anything else, such as `server` options holding functions, through `ClientOptions.api`, which is merged over the module options.
 
+### `plugin` factory
+
 Without the `stars` CLI, pass the `./plugin` [`definePlugin`](/documentation/packages/http-framework#plugins) factory to the
 `plugins` client option:
 
 ```ts
+import { Client } from '@wolfstar/http-framework';
 import apiPlugin from '@wolfstar/plugin-api/plugin';
 
 const client = new Client({
-	plugins: [apiPlugin({ prefix: 'v1', listenOptions: { port: 4000 } })]
+	plugins: [apiPlugin({ prefix: 'v1', listenOptions: { port: 4000 }, origin: '*' })]
 });
+
+await client.load();
+await client.listen({ port: 8080 }); // interactions webhook; the API server starts right after
 ```
 
-Use only one of the module, the `./plugin` factory, and `register`. Combining them installs the plugin's hooks twice.
+The server starts listening once the client does, unless `automaticallyConnect` is `false`.
+
+Use either the module or the `./plugin` factory, not both. Combining them installs the plugin's hooks twice.
 
 `container.server` is the running `Server`. It is an `AsyncEventEmitter` (see [Events](#events)).
 
@@ -295,6 +282,19 @@ log with `container.logger.fatal(error)` and answer a generic `500`. `ServerEven
 optional request and response.
 
 Listener piece names are PascalCase (for example `PluginServerRequest`).
+
+## Migrating from 4.x
+
+Version 5.0.0 removes the `@wolfstar/plugin-api/register` entrypoint and its `Plugin` class, and drops framework v3 and v5.
+The peer range is now `@wolfstar/http-framework` `^6.1.0 || ^7.0.0`.
+
+1. Upgrade `@wolfstar/http-framework` to 6.1.0 or newer.
+2. Remove `import '@wolfstar/plugin-api/register'`.
+3. Activate the plugin through the module or the `./plugin` factory (see [Usage](#usage)). Move the options of the `api` client option into the `api` key of `stars.config` or into the factory call.
+
+If you build with the `stars` CLI, list `@wolfstar/plugin-api/module` in `modules` or set
+[`future.compatibilityVersion: 7`](/documentation/packages/cli#compatibility-version). Lower compatibility versions activate
+plugins through their `/register` import, which no longer exists.
 
 ## Migrating from 3.x
 

@@ -75,8 +75,8 @@ bun add @wolfstar/plugin-gateway @wolfstar/plugin-cache
 The examples in this guide import `GatewayIntentBits` and other enums from `discord-api-types/v10`. Add `discord-api-types` to your dependencies if your project does not list it already.
 
 <Note>
-	The package also exposes `@wolfstar/plugin-gateway/register`. Importing it does nothing: `GatewayClient` is a client class, not a plugin you
-	register. It exists so `stars add` and plugin lists keep working.
+	`GatewayClient` is a client class, not a plugin you register. Releases before 0.18.0 also expose a `@wolfstar/plugin-gateway/register` entry
+	that does nothing. Plugin 0.18.0 removes it.
 </Note>
 
 ## Build your first gateway bot
