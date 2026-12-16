@@ -21,6 +21,7 @@ Every plugin requires `@wolfstar/http-framework@^3.1.0` or newer as a peer depen
 | [`@wolfstar/plugin-gateway`](/documentation/packages/plugin-gateway)                           | Gateway events, cached structures, and API managers                    |
 | [`@wolfstar/plugin-broker`](/documentation/packages/plugin-broker)                             | Distributes gateway events across processes over Redis Streams or HTTP |
 | [`@wolfstar/plugin-cache`](/documentation/packages/plugin-cache)                               | Discord entity cache, in memory or in Redis                            |
+| [`@wolfstar/plugin-linked-roles`](/documentation/packages/plugin-linked-roles)                 | Discord Linked Roles with typed metadata and a verified OAuth2 flow    |
 | [`@wolfstar/plugin-logger`](/documentation/packages/plugin-logger)                             | Pluggable logging with swappable transports                            |
 | [`@wolfstar/plugin-opentelemetry`](/documentation/packages/plugin-opentelemetry)               | OpenTelemetry tracing with one span per interaction                    |
 | [`@wolfstar/plugin-scheduled-tasks`](/documentation/packages/plugin-scheduled-tasks)           | Schedules one-off and repeated tasks, backed by BullMQ                 |
@@ -53,7 +54,7 @@ bun add @wolfstar/plugin-i18next
 
 ### Activating a plugin with `modules`
 
-On `@wolfstar/http-framework` 6.1 and later, every plugin ships a `./module` entry. List it in `modules` in `stars.config`, and the [`stars` CLI](/documentation/packages/cli) installs it while it loads the project. Set the module's options under its own top-level key of `stars.config`. The module entries need the optional [`@wolfstar/kit`](/documentation/packages/kit) peer dependency at `^0.2.0 || ^0.3.0`, so install it next to the plugin.
+On `@wolfstar/http-framework` 6.1 and later, every plugin ships a module, as a `./module` entry or, for `@wolfstar/plugin-linked-roles`, as the package root. List it in `modules` in `stars.config`, and the [`stars` CLI](/documentation/packages/cli) installs it while it loads the project. Set the module's options under its own top-level key of `stars.config`. The module entries need the optional [`@wolfstar/kit`](/documentation/packages/kit) peer dependency at `^0.2.0 || ^0.3.0`, so install it next to the plugin.
 
 ```typescript
 // stars.config.ts
@@ -75,6 +76,7 @@ Each module declares its key through [`meta.configKey`](/documentation/packages/
 | `@wolfstar/plugin-cache`                | `cache`               |
 | `@wolfstar/plugin-gateway`              | `gateway`             |
 | `@wolfstar/plugin-i18next`              | `i18n`                |
+| `@wolfstar/plugin-linked-roles`         | `linkedRoles`         |
 | `@wolfstar/plugin-logger`               | `logger`              |
 | `@wolfstar/plugin-opentelemetry`        | `opentelemetry`       |
 | `@wolfstar/plugin-scheduled-tasks`      | `scheduledTasks`      |
@@ -91,7 +93,7 @@ The CLI writes module options into the built entry, so they must be JSON-seriali
 
 What a module does depends on the plugin:
 
-- `plugin-i18next`, `plugin-api`, `plugin-logger`, `plugin-broker`, `plugin-opentelemetry`, and `plugin-subcommands-advanced` register their runtime plugin in the bot.
+- `plugin-i18next`, `plugin-api`, `plugin-linked-roles`, `plugin-logger`, `plugin-broker`, `plugin-opentelemetry`, and `plugin-subcommands-advanced` register their runtime plugin in the bot.
 - `plugin-cache`, `plugin-gateway`, and `plugin-sharder` are libraries. Their module only adds the package to the auto imports, and takes no options. You still construct their classes yourself.
 
 ### Without the `stars` CLI
@@ -125,6 +127,8 @@ await client.load();
 ```
 
 `@wolfstar/plugin-cache`, `@wolfstar/plugin-gateway`, and `@wolfstar/plugin-sharder` are libraries you use directly, not through `/register`. They have no hooks to install, so their `/register` entry is a no-op, and releases before `plugin-cache` 0.3.0, `plugin-gateway` 0.2.0, and `plugin-sharder` 0.1.1 ship none. Import their classes from the package root and construct them yourself.
+
+The `/register` entry of `@wolfstar/plugin-linked-roles` is also a no-op, because the plugin needs metadata and checkers. Activate it through `modules` or its `linkedRoles()` factory.
 
 <Warning>
 	Use one activation path per plugin. The module, the `./plugin` factory, and `/register` install the same hooks, so combining them installs the
