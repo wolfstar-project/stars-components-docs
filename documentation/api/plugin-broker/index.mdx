@@ -8,7 +8,7 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 
 <ApiPackageHeader
 	name="@wolfstar/plugin-broker"
-	version="0.9.1"
+	version="0.11.0"
 	guideHref="/documentation/packages/plugin-broker"
 	sourceHref="https://github.com/wolfstar-project/plugins/tree/main/packages/plugin-broker"
 />
@@ -70,6 +70,13 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 			kind: 'interface',
 			href: '/documentation/api/plugin-broker/interfaces/GatewayDispatchLike',
 			summary: "A raw gateway dispatch payload, as emitted by @wolfstar/plugin-gateway's GatewayClient."
+		},
+		{
+			name: 'GatewayDispatchSourceLike',
+			kind: 'interface',
+			href: '/documentation/api/plugin-broker/interfaces/GatewayDispatchSourceLike',
+			summary:
+				'The subset of a BrokerConsumer (or an HTTP receiver) replayGatewayDispatches relies on: it calls the listeners with the payload and the Bro…'
 		},
 		{
 			name: 'GatewayReplayTargetLike',

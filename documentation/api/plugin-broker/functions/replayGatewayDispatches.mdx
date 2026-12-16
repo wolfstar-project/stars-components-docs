@@ -9,8 +9,8 @@ import { ApiHeader, ApiParam, ApiParams, ApiSignature } from '/snippets/api-refe
 <ApiHeader
 	kind="function"
 	source={{
-		url: 'https://github.com/wolfstar-project/plugins/blob/6930a46206c3326354a7a0032f78e30749ac139a/packages/plugin-broker/src/lib/gateway.ts#L204',
-		label: 'packages/plugin-broker/src/lib/gateway.ts:204'
+		url: 'https://github.com/wolfstar-project/plugins/blob/b92f2d9cc061b4bd3cbde68027217ae55775d1a6/packages/plugin-broker/src/lib/gateway.ts#L212',
+		label: 'packages/plugin-broker/src/lib/gateway.ts:212'
 	}}
 	packageName="@wolfstar/plugin-broker"
 	packageHref="/documentation/api/plugin-broker"
@@ -23,10 +23,8 @@ process's client.
 <ApiSignature
 	tokens={[
 		'replayGatewayDispatches(\n  consumer: ',
-		['Pick', 'https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype'],
-		'<',
-		['BrokerConsumer', '/documentation/api/plugin-broker/classes/BrokerConsumer'],
-		', "on" | "off">,\n  client: ',
+		['GatewayDispatchSourceLike', '/documentation/api/plugin-broker/interfaces/GatewayDispatchSourceLike'],
+		',\n  client: ',
 		['GatewayReplayTargetLike', '/documentation/api/plugin-broker/interfaces/GatewayReplayTargetLike'],
 		',\n  options: ',
 		['ReplayGatewayDispatchesOptions', '/documentation/api/plugin-broker/interfaces/ReplayGatewayDispatchesOptions'],
@@ -57,7 +55,7 @@ so `old` stays right.
 
 <ApiParams title="Parameters">
 
-<ApiParam name="consumer" type={[['Pick', 'https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype'], '<', ['BrokerConsumer', '/documentation/api/plugin-broker/classes/BrokerConsumer'], ', "on" | "off">']}>
+<ApiParam name="consumer" type={[['GatewayDispatchSourceLike', '/documentation/api/plugin-broker/interfaces/GatewayDispatchSourceLike']]}>
 
 The consumer reading the stream the dispatches are forwarded to.
 
