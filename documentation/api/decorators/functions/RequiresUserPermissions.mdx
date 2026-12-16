@@ -9,8 +9,8 @@ import { ApiHeader, ApiParam, ApiParams, ApiSignature } from '/snippets/api-refe
 <ApiHeader
 	kind="function"
 	source={{
-		url: 'https://github.com/wolfstar-project/stars-components/blob/34801e6e1a835a1c066888ebe07330293fcc9701/packages/decorators/src/RequiresPermissions.ts#L96',
-		label: 'RequiresPermissions.ts:96'
+		url: 'https://github.com/wolfstar-project/stars-components/blob/51df4244cdabb53d2b22e680df43458c5edf75a3/packages/decorators/src/RequiresPermissions.ts#L97',
+		label: 'RequiresPermissions.ts:97'
 	}}
 	packageName="@wolfstar/decorators"
 	packageHref="/documentation/api/decorators"
@@ -32,6 +32,11 @@ the interaction was sent from.
 
 Interactions received outside of a guild carry no member permissions, so the check passes for them. Pair
 this decorator with [`RequiresGuildContext`](/documentation/api/decorators/functions/RequiresGuildContext) when the method must also be guild-only.
+
+When the fallback is omitted, a [`PreconditionError`](/documentation/api/http-framework/classes/PreconditionError) identified by
+`Identifiers.PreconditionUserPermissions` is thrown, which the client emits as `chatInputCommandDenied` or
+`contextMenuCommandDenied` (or `interactionHandlerDenied`), not as `commandError`, for a `Listener` to turn into a
+user-facing reply.
 
 <ApiParams title="Parameters">
 

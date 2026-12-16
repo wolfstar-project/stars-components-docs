@@ -1,0 +1,68 @@
+---
+title: 'Interface: GatewayDispatchSourceLike'
+description: 'The subset of a BrokerConsumer (or an HTTP receiver) replayGatewayDispatches relies on: it calls the listeners with the payload and the BrokerMessage… (@wolfstar/plugin-broker)'
+hidden: true
+---
+
+import { ApiHeader, ApiMember, ApiParam, ApiParams, ApiSignature } from '/snippets/api-reference.jsx';
+
+<ApiHeader
+	kind="interface"
+	source={{
+		url: 'https://github.com/wolfstar-project/plugins/blob/b92f2d9cc061b4bd3cbde68027217ae55775d1a6/packages/plugin-broker/src/lib/gateway.ts#L161',
+		label: 'packages/plugin-broker/src/lib/gateway.ts:161'
+	}}
+	packageName="@wolfstar/plugin-broker"
+	packageHref="/documentation/api/plugin-broker"
+/>
+
+The subset of a [BrokerConsumer](/documentation/api/plugin-broker/classes/BrokerConsumer) (or an HTTP receiver) [replayGatewayDispatches](/documentation/api/plugin-broker/functions/replayGatewayDispatches) relies on: it calls the
+listeners with the payload and the [BrokerMessage](/documentation/api/plugin-broker/interfaces/BrokerMessage), and waits for them before it acknowledges the delivery.
+
+<ApiSignature tokens={['interface GatewayDispatchSourceLike']} />
+
+## Methods
+
+### off()
+
+<ApiMember kind="method" source={{ url: 'https://github.com/wolfstar-project/plugins/blob/b92f2d9cc061b4bd3cbde68027217ae55775d1a6/packages/plugin-broker/src/lib/gateway.ts#L163', label: 'packages/plugin-broker/src/lib/gateway.ts:163' }}>
+
+<ApiSignature tokens={['off(event: string, listener: (...args: readonly unknown[]) => unknown): unknown']} />
+
+<ApiParams title="Parameters">
+
+<ApiParam name="event" type={['string']} />
+
+<ApiParam name="listener" type={['(...args: readonly unknown[]) => unknown']} />
+
+</ApiParams>
+
+<ApiParams title="Returns">
+
+<ApiParam type={['unknown']} />
+
+</ApiParams>
+
+</ApiMember>
+
+### on()
+
+<ApiMember kind="method" source={{ url: 'https://github.com/wolfstar-project/plugins/blob/b92f2d9cc061b4bd3cbde68027217ae55775d1a6/packages/plugin-broker/src/lib/gateway.ts#L162', label: 'packages/plugin-broker/src/lib/gateway.ts:162' }}>
+
+<ApiSignature tokens={['on(event: string, listener: (...args: readonly unknown[]) => unknown): unknown']} />
+
+<ApiParams title="Parameters">
+
+<ApiParam name="event" type={['string']} />
+
+<ApiParam name="listener" type={['(...args: readonly unknown[]) => unknown']} />
+
+</ApiParams>
+
+<ApiParams title="Returns">
+
+<ApiParam type={['unknown']} />
+
+</ApiParams>
+
+</ApiMember>
