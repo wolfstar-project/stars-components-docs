@@ -27,6 +27,7 @@ Every plugin requires `@wolfstar/http-framework` `^6.1.0 || ^7.0.0` as a peer de
 | [`@wolfstar/plugin-scheduled-tasks`](/documentation/packages/plugin-scheduled-tasks)           | Schedules one-off and repeated tasks, backed by BullMQ                 |
 | [`@wolfstar/plugin-sharder`](/documentation/packages/plugin-sharder)                           | Spreads gateway shards across processes and machines                   |
 | [`@wolfstar/plugin-subcommands-advanced`](/documentation/packages/plugin-subcommands-advanced) | Modularizes slash subcommands into separate command classes            |
+| [`@wolfstar/plugin-voice`](/documentation/packages/plugin-voice)                               | `@discordjs/voice` adapter for the `GatewayClient`                     |
 
 Browse the [source on GitHub](https://github.com/wolfstar-project/plugins/tree/main/packages) or the generated [API reference](/documentation/api) for the full surface of each one.
 
@@ -82,8 +83,9 @@ Each module declares its key through [`meta.configKey`](/documentation/packages/
 | `@wolfstar/plugin-scheduled-tasks`      | `scheduledTasks`      |
 | `@wolfstar/plugin-sharder`              | `sharder`             |
 | `@wolfstar/plugin-subcommands-advanced` | `subcommandsAdvanced` |
+| `@wolfstar/plugin-voice`                | `voice`               |
 
-The `cache`, `gateway`, `sharder`, and `subcommandsAdvanced` keys take no options yet. They only reserve the name.
+The `cache`, `gateway`, `sharder`, `subcommandsAdvanced`, and `voice` keys take no options yet. They only reserve the name.
 
 The `[specifier, options]` tuple of `modules` still works. Its options are merged over the key, so they win.
 
@@ -93,7 +95,7 @@ The CLI writes module options into the built entry, so they must be JSON-seriali
 
 What a module does depends on the plugin:
 
-- `plugin-i18next`, `plugin-api`, `plugin-linked-roles`, `plugin-logger`, `plugin-broker`, `plugin-opentelemetry`, and `plugin-subcommands-advanced` register their runtime plugin in the bot.
+- `plugin-i18next`, `plugin-api`, `plugin-linked-roles`, `plugin-logger`, `plugin-broker`, `plugin-opentelemetry`, `plugin-subcommands-advanced`, and `plugin-voice` register their runtime plugin in the bot.
 - `plugin-cache`, `plugin-gateway`, and `plugin-sharder` are libraries. Their module only adds the package to the auto imports, and takes no options. You still construct their classes yourself.
 
 ### Without the `stars` CLI

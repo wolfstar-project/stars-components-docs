@@ -1,0 +1,132 @@
+---
+title: '@wolfstar/plugin-voice'
+description: 'Connect @discordjs/voice to a GatewayClient: join voice channels, relay voice events, and send voice state updates to the right shard.'
+---
+
+<CodeGroup>
+
+```bash npm
+npm install @wolfstar/plugin-voice @discordjs/voice @wolfstar/plugin-gateway
+```
+
+```bash pnpm
+pnpm add @wolfstar/plugin-voice @discordjs/voice @wolfstar/plugin-gateway
+```
+
+```bash yarn
+yarn add @wolfstar/plugin-voice @discordjs/voice @wolfstar/plugin-gateway
+```
+
+```bash bun
+bun add @wolfstar/plugin-voice @discordjs/voice @wolfstar/plugin-gateway
+```
+
+</CodeGroup>
+
+<CardGroup cols={2}>
+	<Card title="npm" icon="npm" horizontal href="https://npmx.dev/package/@wolfstar/plugin-voice"></Card>
+	<Card title="Source" icon="github" horizontal href="https://github.com/wolfstar-project/plugins/tree/main/packages/plugin-voice"></Card>
+</CardGroup>
+
+<Tip>See the [Plugins guide](/guide/concepts/plugins) for how plugins from wolfstar-project/plugins fit alongside the core framework.</Tip>
+
+## Description
+
+A [`GatewayClient`](/documentation/packages/plugin-gateway) receives voice states and voice servers, but nothing
+connects them to [`@discordjs/voice`](https://www.npmjs.com/package/@discordjs/voice). `@wolfstar/plugin-voice` builds
+the adapter creator that `joinVoiceChannel` expects. The adapter:
+
+- relays the bot's own `VOICE_STATE_UPDATE` and the guild's `VOICE_SERVER_UPDATE` to the guild's voice connection,
+- sends the voice state updates of the connection to the shard that owns the guild,
+- destroys the connection of a guild the bot leaves, and every connection when the client is destroyed.
+
+A guild that becomes unavailable during an outage keeps its connection, because Discord brings the guild back.
+
+Audio players, encryption, and Opus setup stay with `@discordjs/voice`. A bot that only serves HTTP interactions has no
+gateway connection, so it cannot join voice channels.
+
+## Requirements
+
+- Node.js `>=24.17.0`.
+- `@discordjs/voice` `^0.19.2` and `@wolfstar/plugin-gateway` `^0.18.0` as peer dependencies.
+- `@wolfstar/http-framework` `^6.1.0` or `^7.0.0` as a peer dependency.
+- The `GuildVoiceStates` gateway intent on the `GatewayClient`.
+
+## Usage
+
+Call `createVoiceAdapter(client)` once per `GatewayClient`. Pass `adapterCreator(guildId)` to `joinVoiceChannel` each
+time the bot joins a channel:
+
+```ts
+import { joinVoiceChannel } from '@discordjs/voice';
+import { GatewayClient } from '@wolfstar/plugin-gateway';
+import { createVoiceAdapter } from '@wolfstar/plugin-voice';
+import { GatewayIntentBits } from 'discord-api-types/v10';
+
+const client = new GatewayClient({
+	intents: GatewayIntentBits.Guilds | GatewayIntentBits.GuildVoiceStates
+});
+const voice = createVoiceAdapter(client);
+
+// Join.
+const connection = joinVoiceChannel({
+	channelId,
+	guildId,
+	adapterCreator: voice.adapterCreator(guildId)
+});
+
+// Leave.
+connection.destroy();
+```
+
+`createVoiceAdapter` returns two methods:
+
+| Method                    | What it does                                                                                     |
+| ------------------------- | ------------------------------------------------------------------------------------------------ |
+| `adapterCreator(guildId)` | Returns the `adapterCreator` of `joinVoiceChannel` for one guild. Use it for one connection only |
+| `dispose()`               | Destroys every connection and stops listening to the client. `client.destroy()` also calls it    |
+
+The adapter keeps one connection per guild, like `@discordjs/voice`. A new connection in the same guild replaces the
+previous one.
+
+### Registering the plugin
+
+The `./plugin` entry is a [`definePlugin`](/documentation/packages/http-framework#plugins) factory. It creates the
+adapter for you and sets it as `container.voice`, so pieces can reach it:
+
+```ts
+import { GatewayClient } from '@wolfstar/plugin-gateway';
+import voicePlugin from '@wolfstar/plugin-voice/plugin';
+
+const client = new GatewayClient({ intents, plugins: [voicePlugin()] });
+
+// In a piece:
+joinVoiceChannel({ channelId, guildId, adapterCreator: container.voice.adapterCreator(guildId) });
+```
+
+The plugin needs a `GatewayClient`. On the framework's `Client`, which has no gateway connection, it throws a
+`TypeError`.
+
+## Stars module
+
+List the `./module` entry in `modules` in `stars.config`. The module registers the voice plugin, which sets
+`container.voice`. It needs the optional [`@wolfstar/kit`](/documentation/packages/kit) peer dependency, at
+`^0.2.0 || ^0.3.0`.
+
+```ts
+// stars.config.ts
+export default defineConfig({
+	modules: ['@wolfstar/plugin-voice/module']
+});
+```
+
+The module takes no options. It reserves the `voice` key of `stars.config` for future options.
+
+## Sharding
+
+Voice events reach the process that owns the shard of the guild, so create the voice connection in that process. The
+adapter finds the shard with `(guildId >> 22) % shardCount`.
+
+When the guild's shard runs in another process, for example with
+[`@wolfstar/plugin-sharder`](/documentation/packages/plugin-sharder), the adapter logs a warning and does not send the
+payload. `sendPayload` returns `false`, and `@discordjs/voice` disconnects the voice connection.
