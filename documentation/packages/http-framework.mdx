@@ -250,7 +250,7 @@ must start with `/`, and a path with no client gets a `404` response.
 
 The routes are static: `ClientManager` does not discover applications, and it does not cover Gateway sharding across
 applications. Like `client.fetch()`, the manager does not run `postListen` hooks nor the `commands.register: 'on-start'`
-registration, so [call `client.registry.sync()`](#sync-commands-manually) for each client after loading it.
+registration, so [call `client.afterListen()`](#sync-commands-manually) for each client after loading it.
 
 Plugins registered with `Client.use` run for every client. Use the `plugins` option for one client, and read the
 `client` a hook receives instead of `container`. Pieces in a plugin's own store, and plugins that read the imported
@@ -318,7 +318,7 @@ export default definePlugin((options: { prefix?: string } = {}) => ({
 | `preInitialization`         | `(client, options) => unknown`                                         | Runs in the constructor after the logger is set up.                                                                       |
 | `postInitialization`        | `(client, options) => unknown`                                         | Runs at the end of the constructor.                                                                                       |
 | `preLoad`                   | `(client, options) => Awaitable<unknown>`                              | Runs at the start of `client.load()`.                                                                                     |
-| `postListen`                | `(client, options) => Awaitable<unknown>`                              | Runs once the HTTP server listens in `client.listen()`.                                                                   |
+| `postListen`                | `(client, options) => Awaitable<unknown>`                              | Runs once the HTTP server listens in `client.listen()`, or once in `client.afterListen()`.                                |
 
 Every hook receives the `Client` and the credential-free `ClientOptions` the client keeps, so a hook can rewrite what
 a later hook sees. An `apply` function is called once per client and plugin, with the options, and its answer holds
@@ -1056,8 +1056,23 @@ const client = new Client({
 
 #### Sync commands manually
 
-Bots that serve interactions through `client.fetch()`, such as Nitro deployments, never call `listen()`. Call
-`client.registry.sync()` yourself after loading the pieces. It accepts the same options as `commands`, except `register`:
+Bots that serve interactions through `client.fetch()` never call `listen()`, so nothing runs the `postListen` hooks or
+the `commands.register: 'on-start'` registration for them. Since 7.3.0, call `client.afterListen()` once after loading
+the pieces. It runs the `postListen` hooks of the plugins, then the registration, exactly as `listen()` does:
+
+```typescript
+await client.load();
+await client.afterListen();
+
+export default { fetch: (request: Request) => client.fetch(request) };
+```
+
+`client.afterListen()` runs once per client. A second call, or a call after `listen()`, waits for the first one. If a
+hook throws, the call rejects and the next call runs the hooks again. The server entry that
+[`experimental.enableNitro`](/documentation/packages/nitro-server) generates calls it for you before the first request.
+
+To synchronize the commands without running the hooks, call `client.registry.sync()` yourself after loading the pieces.
+It accepts the same options as `commands`, except `register`:
 
 ```typescript
 await client.load();
