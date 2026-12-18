@@ -77,14 +77,22 @@ integration independent of the CLI and framework runtimes.
 `watch()` and `close()` implement the shared builder lifecycle. `start`, `success`, `failure`, and `log` events
 expose build status.
 
-Nitro uses `nitro/vite` with a virtual server entry forwarding requests to the application default export's `fetch`
-method. The configured preset and output directory are preserved.
+Nitro uses `nitro/vite` with a virtual server entry that forwards requests to the client's `fetch` method: the client
+your entry passes to `client.listen()`, or, when the entry calls no `listen()`, its default export. The configured
+preset and output directory are preserved.
 
 ## Plugins
 
-Nitro owns the listener, so the client never runs `listen()`. The generated server entry calls `client.afterListen()`
-once, before the first request, when the default export has it. The `postListen` hooks of the plugins run, and
-`commands.register: 'on-start'` registers the commands.
+The entry of a `node:http` bot runs unchanged. The generated server entry registers the listen host of
+`@wolfstar/http-framework` before your entry runs, so `client.listen()` (and `GatewayClient#start()`, which calls it)
+binds no port. The client is handed to Nitro with its `postPath`, and the port and address you pass to `listen()`
+become Nitro's unless `NITRO_PORT`/`PORT` and `NITRO_HOST`/`HOST` are set. `listen()` then runs
+`client.afterListen()`: the `postListen` hooks of the plugins run, and `commands.register: 'on-start'` registers the
+commands.
+
+An entry that default-exports the loaded client instead still works. The server entry runs its `afterListen()` before
+the first request. An entry that does neither fails at startup with
+`The Stars Nitro entry must call client.listen(), or default-export an object with fetch(request).`
 
 - The plugins that start from that hook ([`@wolfstar/plugin-api`](/documentation/packages/plugin-api),
   [`@wolfstar/plugin-broker`](/documentation/packages/plugin-broker) and

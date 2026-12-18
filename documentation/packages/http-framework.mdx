@@ -212,6 +212,11 @@ await client.load();
 await client.listen({ port: 3000 });
 ```
 
+The same entry runs unchanged under [`experimental.enableNitro`](/documentation/packages/nitro-server#plugins). Since
+7.3.0, `client.listen()` binds no port when a listen host is registered on `globalThis[ListenHostKey]`, as the Nitro
+server entry does. It hands the client, its `postPath`, the port and the address to the host, then runs
+`client.afterListen()`. `client.server` is not set in that case, because the host owns the server.
+
 #### Several applications in one process
 
 By default, every `Client` writes to the global `container`. `container.client`, `container.rest`, the stores and the
@@ -1068,8 +1073,10 @@ export default { fetch: (request: Request) => client.fetch(request) };
 ```
 
 `client.afterListen()` runs once per client. A second call, or a call after `listen()`, waits for the first one. If a
-hook throws, the call rejects and the next call runs the hooks again. The server entry that
-[`experimental.enableNitro`](/documentation/packages/nitro-server) generates calls it for you before the first request.
+hook throws, the call rejects and the next call runs the hooks again. Under
+[`experimental.enableNitro`](/documentation/packages/nitro-server#plugins) you don't call it yourself: an entry that
+calls `client.listen()` runs it there, and for an entry that default-exports the client, the generated server entry
+runs it before the first request.
 
 To synchronize the commands without running the hooks, call `client.registry.sync()` yourself after loading the pieces.
 It accepts the same options as `commands`, except `register`:
