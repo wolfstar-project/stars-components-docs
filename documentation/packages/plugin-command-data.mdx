@@ -1,0 +1,141 @@
+---
+title: '@wolfstar/plugin-command-data'
+description: 'Serve the local and deployed application commands of a running bot over an authenticated, read-only HTTP API on the @wolfstar/plugin-api server.'
+---
+
+<CodeGroup>
+
+```bash npm
+npm install @wolfstar/plugin-command-data @wolfstar/plugin-api
+```
+
+```bash pnpm
+pnpm add @wolfstar/plugin-command-data @wolfstar/plugin-api
+```
+
+```bash yarn
+yarn add @wolfstar/plugin-command-data @wolfstar/plugin-api
+```
+
+```bash bun
+bun add @wolfstar/plugin-command-data @wolfstar/plugin-api
+```
+
+</CodeGroup>
+
+<CardGroup cols={2}>
+	<Card title="npm" icon="npm" horizontal href="https://npmx.dev/package/@wolfstar/plugin-command-data"></Card>
+	<Card title="Source" icon="github" horizontal href="https://github.com/wolfstar-project/plugins/tree/main/packages/plugin-command-data"></Card>
+</CardGroup>
+
+<Tip>See the [Plugins guide](/guide/concepts/plugins) for how plugins from wolfstar-project/plugins fit alongside the core framework.</Tip>
+
+## Description
+
+`@wolfstar/plugin-command-data` gives a dashboard or a deployment service an HTTP view of the bot's application
+commands. It mounts two read-only routes on the server of [`@wolfstar/plugin-api`](/documentation/packages/plugin-api):
+
+| Route                    | Answers with                                                                            | Calls Discord |
+| ------------------------ | --------------------------------------------------------------------------------------- | ------------- |
+| `GET /commands`          | The registration payloads, `applicationCommandRegistry.toJSON()`                        | No            |
+| `GET /commands/deployed` | The global commands Discord currently has, `applicationCommandRegistry.fetchDeployed()` | Yes (cached)  |
+
+Both paths sit under the `prefix` of the API server. The plugin is opt-in: installing the package mounts nothing until
+you register the plugin. Every request is authenticated unless you turn authentication off on purpose.
+
+## Requirements
+
+- Node.js `>=24`.
+- `@wolfstar/http-framework` `^6.4.0` or `^7.0.0` as a peer dependency.
+- `@wolfstar/plugin-api` `^5.0.0` as a peer dependency.
+
+## Registering the plugin
+
+The plugin loads its routes into the route store that the API plugin creates, so list it **after** the API plugin.
+Without the API plugin, the plugin throws when the client initializes.
+
+```ts
+import { Client } from '@wolfstar/http-framework';
+import apiPlugin from '@wolfstar/plugin-api/plugin';
+import { commandData } from '@wolfstar/plugin-command-data';
+
+const client = new Client({
+	plugins: [apiPlugin({ prefix: '/api' }), commandData({ auth: process.env.COMMAND_DATA_TOKEN! })]
+});
+```
+
+With `prefix: '/api'`, the routes are `GET /api/commands` and `GET /api/commands/deployed`.
+
+### Options
+
+| Option             | Default       | Description                                                                                        |
+| ------------------ | ------------- | -------------------------------------------------------------------------------------------------- |
+| `auth`             |               | **Required.** A bearer token, a function `(request) => boolean`, or `false`. See below.            |
+| `route`            | `"/commands"` | The path of the local view. The deployed view is `<route>/deployed`.                               |
+| `deployedCacheTtl` | `30000`       | How long, in milliseconds, a read of the deployed commands is reused. `0` fetches on each request. |
+
+A missing or empty `auth` throws a `TypeError` when the client is created, so the data is never exposed by accident. A
+negative or non-finite `deployedCacheTtl` throws a `TypeError` too.
+
+### With the `stars` CLI
+
+List the API module and `@wolfstar/plugin-command-data/module` in `modules`, in that order, and set the options under
+the `commandData` key. The module needs [`@wolfstar/kit`](/documentation/packages/kit) at `^0.2.0 || ^0.3.0`.
+
+```ts stars.config.ts
+import { defineConfig } from '@wolfstar/http-framework/config';
+import '@wolfstar/plugin-command-data/module'; // types the `commandData` key in `defineConfig`
+
+export default defineConfig({
+	modules: ['@wolfstar/plugin-api/module', '@wolfstar/plugin-command-data/module'],
+	commandData: { auth: 'a-long-random-token' }
+});
+```
+
+The CLI writes options from `stars.config` into the built entry, so they must be JSON-serialisable. A token written
+there ends up in the build output, and a function cannot be written there at all. To keep the token in the environment
+or to pass a function, use the `commandData()` factory instead.
+
+## Authentication
+
+The plugin checks each request **before** it reads the registry or calls Discord, on both routes.
+
+- A `string` is a static bearer token. Send `Authorization: Bearer <token>`. The plugin compares it in constant time.
+- A function receives the `ApiRequest` and returns whether the request may read the data, for example after verifying
+  a session or a signed token. It can return a `Promise`.
+- `false` turns authentication off and logs a warning at startup. Only use it behind something that already
+  authenticates.
+
+| Status | When                                                                                                 |
+| ------ | ---------------------------------------------------------------------------------------------------- |
+| `401`  | The `Authorization` header is missing or is not `Bearer <token>`. `WWW-Authenticate: Bearer` is set. |
+| `403`  | The token is wrong, or the function returned `false`.                                                |
+| `500`  | The function threw. It fails closed: no data is sent, and the error is logged, not returned.         |
+| `405`  | Any method other than `GET`.                                                                         |
+
+```bash
+curl -H "Authorization: Bearer $COMMAND_DATA_TOKEN" https://bot.example.com/api/commands/deployed
+```
+
+## Freshness and errors
+
+The local view is built from the commands loaded in the running process, so it is as fresh as the process. It includes
+guild-restricted commands. `GET /commands/deployed` does not: it reads the **global** commands only.
+
+The plugin keeps the deployed view for `deployedCacheTtl` milliseconds, so a dashboard that polls does not spend the
+bot's rate limit. Requests made while a read is in flight share it, even with a `deployedCacheTtl` of `0`. A failed read
+is never cached, so the next request tries again.
+
+Every response has `Cache-Control: no-store`. The deployed view also has `X-Fetched-At`, the ISO 8601 time the plugin
+read Discord. It stays the same while a cached read is reused.
+
+| Status | When                                                                                                                                     |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `429`  | Discord is rate limiting the bot. `Retry-After` is the number of seconds to wait.                                                        |
+| `502`  | Any other failure of the REST call (bad token, Discord down, network). The body is a fixed message, and the error is logged, never sent. |
+
+<img src="https://npmx.dev/api/registry/badge/version/@wolfstar/plugin-command-data" alt="version" />
+
+<img src="https://npmx.dev/api/registry/badge/downloads/@wolfstar/plugin-command-data" alt="downloads" />
+
+<img src={'https://img.shields.io/github/license/wolfstar-project/plugins?style=flat-square&color=informational'} alt="license" />
