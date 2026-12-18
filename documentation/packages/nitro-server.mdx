@@ -100,7 +100,18 @@ the first request. An entry that does neither fails at startup with
   [`@wolfstar/plugin-gateway`](/documentation/packages/plugin-gateway) need a process that stays alive. Use a preset
   that keeps a server running, such as `node-server`.
 - [`@wolfstar/plugin-sharder`](/documentation/packages/plugin-sharder) cannot be used: its manager process has no
-  client for Nitro to forward requests to.
+  client for Nitro to forward requests to, and it starts the entry again in `node:cluster` workers, which a Nitro
+  server does not support.
+
+Every other official plugin works with `tsdown`, Vite and Nitro under the `node-server` preset. Nitro needs
+`@wolfstar/http-framework` 7.3 or later. Some plugins need a change in a Nitro build:
+
+- [`@wolfstar/plugin-api`](/documentation/packages/plugin-api#routes-in-a-nitro-build) has no `routes` directory to
+  scan, so you load each route yourself.
+- [`@wolfstar/plugin-i18next`](/documentation/packages/plugin-i18next#languages-directory) reads its languages from
+  `.output/locales`.
+- [`@wolfstar/plugin-opentelemetry`](/documentation/packages/plugin-opentelemetry#the-preload) works partially:
+  libraries Nitro bundles, such as `ioredis`, get no spans.
 
 ## Programmatic development server
 
