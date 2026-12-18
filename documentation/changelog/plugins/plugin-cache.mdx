@@ -6,6 +6,18 @@ description: 'Changelog for @wolfstar/plugin-cache: a storage-agnostic Discord e
 
 Changes to [`@wolfstar/plugin-cache`](https://github.com/wolfstar-project/plugins/tree/main/packages/plugin-cache). The plugin provides a storage-agnostic Discord entity cache, in memory or in Redis, and the cache behind the managers of [`@wolfstar/plugin-gateway`](https://github.com/wolfstar-project/plugins/tree/main/packages/plugin-gateway). For the weekly summary across all packages, see the [changelog overview](/documentation/changelog/index).
 
+## `0.10.0` (2026-12-16)
+
+### Migration
+
+- **Breaking: `./register` entrypoint removed** — The `@wolfstar/plugin-cache/register` entrypoint is removed. Activate the plugin through its module in `modules` of `stars.config`, or through its `./plugin` factory where it has one. If you build with the Stars CLI, list the module in `modules` or set `future.compatibilityVersion: 7`, because older compatibility versions import `<package>/register`, which no longer exists. ([#339](https://github.com/wolfstar-project/plugins/pull/339))
+
+## `0.9.4` (2026-12-15)
+
+### Updates
+
+- **Dependencies** — Updated third-party dependencies. ([#329](https://github.com/wolfstar-project/plugins/pull/329))
+
 ## `0.9.3` (2026-12-03)
 
 ### Updates

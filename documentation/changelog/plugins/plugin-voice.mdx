@@ -1,0 +1,13 @@
+---
+title: '@wolfstar/plugin-voice'
+sidebarTitle: 'plugin-voice'
+description: 'Changelog for @wolfstar/plugin-voice: a voice adapter for @discordjs/voice on the @wolfstar/plugin-gateway GatewayClient.'
+---
+
+Changes to [`@wolfstar/plugin-voice`](https://github.com/wolfstar-project/plugins/tree/main/packages/plugin-voice). The plugin connects `@discordjs/voice` to the `GatewayClient` of `@wolfstar/plugin-gateway`. For the weekly summary across all packages, see the [changelog overview](/documentation/changelog/index).
+
+## `0.1.0` (2026-12-17)
+
+### New features
+
+- **Initial release** — `createVoiceAdapter(client)` returns the `DiscordGatewayAdapterCreator` of a guild for `@discordjs/voice`. The adapter relays the voice events of a `GatewayClient` and sends voice state updates to the shard that owns the guild. ([#342](https://github.com/wolfstar-project/plugins/pull/342))
