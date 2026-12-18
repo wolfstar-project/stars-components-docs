@@ -583,7 +583,8 @@ getter and the response methods are unchanged.
 | `AutocompleteInteraction`              | `options`, and `focused`: the option being typed, or `null`.                                                  |
 | `UserContextMenuCommandInteraction`    | `targetId`, `targetUser`, `targetMember` (`null` outside a guild).                                            |
 | `MessageContextMenuCommandInteraction` | `targetId`, `targetMessage`.                                                                                  |
-| Message components                     | `resolved`: the resolved users, roles, channels or members, or `null` for buttons and string selects.         |
+| Message components                     | `customId`: the custom ID of the component that was used.                                                     |
+| Message components                     | `resolved`: the selected entities, or `null` for buttons, overflow menu items and string selects.             |
 | `ModalSubmitInteraction`               | `fields`: reads a submitted field by its custom ID.                                                           |
 
 ```typescript
@@ -605,6 +606,29 @@ still come from `Command.OptionsOf` and `stars codegen`.
 text inputs, selects and uploaded files, inside action rows or labels. Its getters throw when a custom ID is missing or
 belongs to a component of another type. The select getters also throw when the payload has no resolved data, for example
 `getSelectedMembers` in a DM. Radio and checkbox groups have no typed getter, so read them with `fields.get(customId)`.
+
+#### Overflow menu items
+
+A click on a `Default` or `Danger` item of an overflow menu (Components V2) reaches the interaction handler named by the
+item's custom ID, like a button click. The handler receives a `MessageComponentMenuActionItemInteraction`, and
+`interaction.isMenuActionItem()` narrows to it. A `Link` item opens its URL, and Discord sends no interaction for it.
+Discord marks overflow menus as a preview feature, so the payload can still change.
+
+```typescript
+import { InteractionHandler } from '@wolfstar/http-framework';
+import { MessageFlags } from 'discord-api-types/v10';
+
+export class UserHandler extends InteractionHandler {
+	public override run(interaction: InteractionHandler.Interaction) {
+		if (!interaction.isMenuActionItem()) return;
+		return interaction.update({ components: [], flags: MessageFlags.IsComponentsV2 });
+	}
+}
+```
+
+`OverflowMenuLimits` and `MenuActionItemLimits` from
+[`@wolfstar/discord-utilities`](/documentation/packages/discord-utilities#limits-and-regexes) hold Discord's limits for
+overflow menus and their items.
 
 ### Hot Module Reloading
 
