@@ -77,8 +77,41 @@ integration independent of the CLI and framework runtimes.
 `watch()` and `close()` implement the shared builder lifecycle. `start`, `success`, `failure`, and `log` events
 expose build status.
 
-Nitro uses `nitro/vite` with a virtual server entry forwarding requests to the application default export's `fetch`
-method. The configured preset and output directory are preserved.
+Nitro uses `nitro/vite` with a virtual server entry that forwards requests to the client's `fetch` method: the client
+your entry passes to `client.listen()`, or, when the entry calls no `listen()`, its default export. The configured
+preset and output directory are preserved.
+
+## Plugins
+
+The entry of a `node:http` bot runs unchanged. The generated server entry registers the listen host of
+`@wolfstar/http-framework` before your entry runs, so `client.listen()` (and `GatewayClient#start()`, which calls it)
+binds no port. The client is handed to Nitro with its `postPath`, and the port and address you pass to `listen()`
+become Nitro's unless `NITRO_PORT`/`PORT` and `NITRO_HOST`/`HOST` are set. `listen()` then runs
+`client.afterListen()`: the `postListen` hooks of the plugins run, and `commands.register: 'on-start'` registers the
+commands.
+
+An entry that default-exports the loaded client instead still works. The server entry runs its `afterListen()` before
+the first request. An entry that does neither fails at startup with
+`The Stars Nitro entry must call client.listen(), or default-export an object with fetch(request).`
+
+- The plugins that start from that hook ([`@wolfstar/plugin-api`](/documentation/packages/plugin-api),
+  [`@wolfstar/plugin-broker`](/documentation/packages/plugin-broker) and
+  [`@wolfstar/plugin-scheduled-tasks`](/documentation/packages/plugin-scheduled-tasks)) and the gateway connection of
+  [`@wolfstar/plugin-gateway`](/documentation/packages/plugin-gateway) need a process that stays alive. Use a preset
+  that keeps a server running, such as `node-server`.
+- [`@wolfstar/plugin-sharder`](/documentation/packages/plugin-sharder) cannot be used: its manager process has no
+  client for Nitro to forward requests to, and it starts the entry again in `node:cluster` workers, which a Nitro
+  server does not support.
+
+Every other official plugin works with `tsdown`, Vite and Nitro under the `node-server` preset. Nitro needs
+`@wolfstar/http-framework` 7.3 or later. Some plugins need a change in a Nitro build:
+
+- [`@wolfstar/plugin-api`](/documentation/packages/plugin-api#routes-in-a-nitro-build) has no `routes` directory to
+  scan, so you load each route yourself.
+- [`@wolfstar/plugin-i18next`](/documentation/packages/plugin-i18next#languages-directory) reads its languages from
+  `.output/locales`.
+- [`@wolfstar/plugin-opentelemetry`](/documentation/packages/plugin-opentelemetry#the-preload) works partially:
+  libraries Nitro bundles, such as `ioredis`, get no spans.
 
 ## Programmatic development server
 
