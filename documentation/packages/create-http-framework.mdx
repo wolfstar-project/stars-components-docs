@@ -266,13 +266,13 @@ The generator never replaces an existing `.env.schema` it did not write, with or
 
 ### Vite and Nitro
 
-`--build vite` bundles the bot with [Vite](https://vite.dev) into a single `dist/main.js`. `--build vite-nitro` hands the bundle to [Nitro](https://nitro.build), which writes a deployable `.output/` directory using the `node-server` preset, pinned in `stars.config.ts`. Both options are TypeScript only and experimental. They turn on `experimental.enableVite` (and `experimental.enableNitro` for `vite-nitro`) in the generated `stars.config.ts`.
+`--build vite` builds the bot with [Vite](https://vite.dev) the way `tsdown` does, with one file in `dist/` per source file. `--build vite-nitro` hands the build to [Nitro](https://nitro.build), which writes a deployable `.output/` directory using the `node-server` preset, pinned in `stars.config.ts`. Both options are TypeScript only and experimental. They turn on `experimental.enableVite` (and `experimental.enableNitro` for `vite-nitro`) in the generated `stars.config.ts`.
 
 ```bash
 npm create @wolfstar/http-framework@latest my-discord-bot -- --language ts --build vite-nitro
 ```
 
-- A bundle has no `commands` directory to scan, so `src/main.ts` imports and loads the example commands explicitly. Add your own commands there.
+- `src/main.ts` imports and loads the example commands explicitly, because Nitro bundles the bot into one file with no `commands` directory to scan. Add your own commands there.
 - With Nitro, `src/main.ts` default-exports the client instead of calling `listen()`. The port comes from `PORT` in `.env` instead of `HTTP_PORT`.
 - The `main` field and `start` script point to the `node-server` preset's output, `.output/server/index.mjs`. If you change `nitro.preset` to target another platform, deploy that platform's `.output/` instead of running `npm start`. With `--gateway`, only a preset that keeps a server alive can hold the gateway connection open.
 - Nitro can't be combined with `--sharder`. The sharder's manager process has no client for Nitro to forward requests to, so the CLI exits with an error.
