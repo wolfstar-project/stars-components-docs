@@ -227,8 +227,9 @@ export default defineModule({
 ```
 
 - Give an absolute path or a `file:` URL. A relative path fails the install with `MODULE_PIECES_INVALID`.
-- The pieces are read from files at runtime, so the directory has to exist in the built bot. A build that bundles
-  everything (Vite, Nitro) has no such directory, so `addPiecesDir` is not useful there.
+- The pieces are read from files at runtime, so the directory has to exist in the built bot. A Nitro build, or a Vite
+  build that sets its own `build.ssr` or `build.rollupOptions.input`, bundles everything and has no such directory, so
+  `addPiecesDir` is not useful there.
 - Only the stores that exist when the module runtime runs are covered: the framework's four, and any registered by an
   earlier import. A folder for a store that a plugin registers later is ignored.
 

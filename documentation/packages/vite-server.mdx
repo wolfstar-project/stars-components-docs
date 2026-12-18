@@ -81,5 +81,18 @@ integration independent of the CLI and framework runtimes.
 `watch()` and `close()` implement the shared builder lifecycle. `start`, `success`, `failure`, and `log` events
 expose build status.
 
+## Output
+
+When the project names no input of its own (`build.ssr` or `build.rollupOptions.input`), the build matches
+`tsdown`'s:
+
+- Every source file next to the entry, in the entry's language, is an input. Tests (`*.test.*`, `*.spec.*`) and
+  declaration files are left out.
+- Each module is emitted to its own file under `build.outDir`, so the stores load pieces from `dist/commands` and a
+  worker starts from its own file.
+- The dependencies stay in `node_modules`, linked workspace packages included.
+
+A project that sets its own input gets that input and nothing more.
+
 Vite builds the application and uses its build watcher for rebuilds. Process supervision remains the responsibility
 of the host CLI.
