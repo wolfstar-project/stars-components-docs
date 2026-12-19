@@ -1,0 +1,47 @@
+---
+title: 'Interface: ListenHostOptions'
+description: 'What Client#listen hands to a ListenHost instead of binding a port. (@wolfstar/http-framework)'
+hidden: true
+---
+
+import { ApiHeader, ApiMember, ApiSignature } from '/snippets/api-reference.jsx';
+
+<ApiHeader
+	kind="interface"
+	source={{
+		url: 'https://github.com/wolfstar-project/stars-components/blob/41d7e05453355a3bd3f861bcaad9af7ed829961a/packages/http-framework/src/lib/utils/listen-host.ts#L10',
+		label: 'packages/http-framework/src/lib/utils/listen-host.ts:10'
+	}}
+	packageName="@wolfstar/http-framework"
+	packageHref="/documentation/api/http-framework"
+/>
+
+What [Client#listen](/documentation/api/http-framework/classes/Client#listen) hands to a [ListenHost](/documentation/api/http-framework/interfaces/ListenHost) instead of binding a port.
+
+<ApiSignature tokens={['interface ListenHostOptions']} />
+
+## Properties
+
+### address?
+
+<ApiMember kind="property" badges={['optional']} signature={['address?: string']} source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/41d7e05453355a3bd3f861bcaad9af7ed829961a/packages/http-framework/src/lib/utils/listen-host.ts#L16', label: 'packages/http-framework/src/lib/utils/listen-host.ts:16' }}>
+
+The address given to [Client#listen](/documentation/api/http-framework/classes/Client#listen), when one was.
+
+</ApiMember>
+
+### port?
+
+<ApiMember kind="property" badges={['optional']} signature={['port?: number']} source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/41d7e05453355a3bd3f861bcaad9af7ed829961a/packages/http-framework/src/lib/utils/listen-host.ts#L14', label: 'packages/http-framework/src/lib/utils/listen-host.ts:14' }}>
+
+The port given to [Client#listen](/documentation/api/http-framework/classes/Client#listen), when one was.
+
+</ApiMember>
+
+### postPath
+
+<ApiMember kind="property" signature={['postPath: string']} source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/41d7e05453355a3bd3f861bcaad9af7ed829961a/packages/http-framework/src/lib/utils/listen-host.ts#L12', label: 'packages/http-framework/src/lib/utils/listen-host.ts:12' }}>
+
+The path the interactions are posted to, as [Client#listen](/documentation/api/http-framework/classes/Client#listen) resolved it.
+
+</ApiMember>
