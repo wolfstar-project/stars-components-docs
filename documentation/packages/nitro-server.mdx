@@ -99,11 +99,15 @@ the first request. An entry that does neither fails at startup with
   [`@wolfstar/plugin-scheduled-tasks`](/documentation/packages/plugin-scheduled-tasks)) and the gateway connection of
   [`@wolfstar/plugin-gateway`](/documentation/packages/plugin-gateway) need a process that stays alive. Use a preset
   that keeps a server running, such as `node-server`.
-- [`@wolfstar/plugin-sharder`](/documentation/packages/plugin-sharder) cannot be used: its manager process has no
-  client for Nitro to forward requests to, and it starts the entry again in `node:cluster` workers, which a Nitro
-  server does not support.
+- [`@wolfstar/plugin-sharder`](/documentation/packages/plugin-sharder) works only with its
+  [cluster strategy](/guide/going-further/sharding#pick-a-strategy) (`strategy: 'cluster'`), when the shards run the
+  same script as the manager, with the `node-server` preset of Nitro `3.0.261029-rc` or later. Every `node:cluster`
+  worker listens on the same port, and the primary balances the connections. The manager process opens no server and
+  exits with its own exit code once no shard is left. Build with `stars build` and start `.output/server/index.mjs`.
+  `stars dev` cannot fork the shards, so keep the sharder off in development. The `fork`, `worker` and `network`
+  strategies are not supported: the manager gets no client and fails at startup with the error above.
 
-Every other official plugin works with `tsdown`, Vite and Nitro under the `node-server` preset. Nitro needs
+The other official plugins work with `tsdown`, Vite and Nitro under the `node-server` preset. Nitro needs
 `@wolfstar/http-framework` 7.3 or later. Some plugins need a change in a Nitro build:
 
 - [`@wolfstar/plugin-api`](/documentation/packages/plugin-api#routes-in-a-nitro-build) has no `routes` directory to
