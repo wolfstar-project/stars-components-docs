@@ -8,7 +8,7 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 
 <ApiPackageHeader
 	name="@wolfstar/http-framework"
-	version="7.1.0"
+	version="7.3.0"
 	guideHref="/documentation/packages/http-framework"
 	sourceHref="https://github.com/wolfstar-project/stars-components/tree/main/packages/http-framework"
 />
@@ -47,6 +47,11 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 			name: 'MessageComponentMentionableSelectInteraction',
 			kind: 'namespace',
 			href: '/documentation/api/http-framework/namespaces/MessageComponentMentionableSelectInteraction'
+		},
+		{
+			name: 'MessageComponentMenuActionItemInteraction',
+			kind: 'namespace',
+			href: '/documentation/api/http-framework/namespaces/MessageComponentMenuActionItemInteraction'
 		},
 		{
 			name: 'MessageComponentRoleSelectInteraction',
@@ -255,6 +260,12 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 			href: '/documentation/api/http-framework/classes/MessageComponentMentionableSelectInteraction'
 		},
 		{
+			name: 'MessageComponentMenuActionItemInteraction',
+			kind: 'class',
+			href: '/documentation/api/http-framework/classes/MessageComponentMenuActionItemInteraction',
+			summary: 'A click on an item of an overflow menu (Components V2).'
+		},
+		{
 			name: 'MessageComponentRoleSelectInteraction',
 			kind: 'class',
 			href: '/documentation/api/http-framework/classes/MessageComponentRoleSelectInteraction'
@@ -379,6 +390,18 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 			kind: 'interface',
 			href: '/documentation/api/http-framework/interfaces/ILogger',
 			summary: 'The contract every logger must fulfill to be usable as container.logger.'
+		},
+		{
+			name: 'ListenHost',
+			kind: 'interface',
+			href: '/documentation/api/http-framework/interfaces/ListenHost',
+			summary: 'Something that owns the listener and serves the client through Client#fetch, such as the Nitro entry of stars build.'
+		},
+		{
+			name: 'ListenHostOptions',
+			kind: 'interface',
+			href: '/documentation/api/http-framework/interfaces/ListenHostOptions',
+			summary: 'What Client#listen hands to a ListenHost instead of binding a port.'
 		},
 		{ name: 'ListenOptions', kind: 'interface', href: '/documentation/api/http-framework/interfaces/ListenOptions' },
 		{ name: 'LoadOptions', kind: 'interface', href: '/documentation/api/http-framework/interfaces/LoadOptions' },
@@ -569,6 +592,13 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 		{ name: 'UpdateResponseResult', kind: 'type-alias', href: '/documentation/api/http-framework/type-aliases/UpdateResponseResult' },
 		{ name: 'applicationCommandRegistry', kind: 'variable', href: '/documentation/api/http-framework/variables/applicationCommandRegistry' },
 		{ name: 'ChatInputRouterErrors', kind: 'variable', href: '/documentation/api/http-framework/variables/ChatInputRouterErrors' },
+		{
+			name: 'ListenHostKey',
+			kind: 'variable',
+			href: '/documentation/api/http-framework/variables/ListenHostKey',
+			summary:
+				'Where ListenHost is registered: a Symbol.for key on globalThis, so a host needs no import of this package (the Nitro entry of stars build i…'
+		},
 		{ name: 'postInitialization', kind: 'variable', href: '/documentation/api/http-framework/variables/postInitialization' },
 		{ name: 'postListen', kind: 'variable', href: '/documentation/api/http-framework/variables/postListen' },
 		{ name: 'preGenericsInitialization', kind: 'variable', href: '/documentation/api/http-framework/variables/preGenericsInitialization' },
@@ -577,6 +607,12 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 		{ name: 'restrictedGuildIdRegistry', kind: 'variable', href: '/documentation/api/http-framework/variables/restrictedGuildIdRegistry' },
 		{ name: 'definePlugin', kind: 'function', href: '/documentation/api/http-framework/functions/definePlugin', summary: 'Defines a plugin.' },
 		{ name: 'extractTopLevelOptions', kind: 'function', href: '/documentation/api/http-framework/functions/extractTopLevelOptions' },
+		{
+			name: 'getListenHost',
+			kind: 'function',
+			href: '/documentation/api/http-framework/functions/getListenHost',
+			summary: 'The ListenHost registered on globalThis, if any.'
+		},
 		{
 			name: 'getMissingPermissions',
 			kind: 'function',
