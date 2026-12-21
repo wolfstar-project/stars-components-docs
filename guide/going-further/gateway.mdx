@@ -251,8 +251,8 @@ export class MessageLogListener extends EventGatewayListener<'messageDelete'> {
 
 <Tip>
 	`guildDelete` also fires when a guild becomes unavailable during a Discord outage. Check `data.unavailable` before treating it as the bot leaving:
-	when it is `true`, the guild comes back later with a `guildCreate`. With a cache, the client also emits `guildUnavailable` after that `guildDelete`,
-	and `guildAvailable` after the `guildCreate` that brings the guild back.
+	when it is `true`, the guild comes back later with a `guildCreate`. With a cache, the client also emits `guildUnavailable` after that
+	`guildDelete`, and `guildAvailable` after the `guildCreate` that brings the guild back.
 </Tip>
 
 ### Wait until the client is ready
