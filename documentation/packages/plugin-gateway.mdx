@@ -157,7 +157,18 @@ when the entity was not cached. Delete events also receive `data`, the raw dispa
 deleted entity. Every dispatch is also emitted as `raw`, with the payload and shard ID.
 
 `entitlementCreate` and `entitlementDelete` receive the `Entitlement`. `entitlementUpdate` receives the previous
-entitlement, or `null`, and the new one. See [Monetization](#monetization).
+entitlement, or `null`, and the new one. See [Monetization](#monetization). `subscriptionCreate` and
+`subscriptionDelete` receive the `Subscription`, and `subscriptionUpdate` receives the previous subscription, or `null`,
+and the new one.
+
+`guildAvailable` follows `guildCreate` when the cache held the guild as unavailable: after an outage, and at startup for
+each guild that `READY` lists. `guildUnavailable` follows `guildDelete` when a cached guild has an outage. Unlike
+discord.js, the client still emits `guildCreate` and `guildDelete` in both cases. Both events need a cache.
+
+`voiceChannelEffectSend` receives a `VoiceChannelEffect` when a user sends an emoji reaction or a soundboard sound in a
+voice channel. Unlike discord.js, the client emits it for an uncached guild too, with `effect.guild` set to `null`.
+`applicationCommandPermissionsUpdate` receives `{ permissions, id, guildId, applicationId }`, the same shape as
+discord.js. `debug` receives each gateway debug message, prefixed with the shard ID.
 
 ### Replaying dispatches on another process
 
@@ -225,7 +236,7 @@ client.on(GatewayEvents.ClientReady, (client) => console.log(`Logged in as ${cli
 ```
 
 After the fact, `client.isClientReady()` returns whether the event fired, and `client.clientReadyAt` holds the `Date`
-it fired at, or `null`.
+it fired at, or `null`. `client.uptime` holds the milliseconds since it first fired, or `null` before.
 
 ### Dispatch ordering
 
@@ -588,13 +599,23 @@ Structures also have discord.js's synchronous getters, which read the cache alon
 - `Message`: `editable`, `deletable`, `bulkDeletable`, `pinnable`, `crosspostable`, and `threadable`. `threadable` is
   `true` when the bot can start a thread from the message: a text or announcement channel, no thread yet, and
   `ViewChannel` plus `CreatePublicThreads`. Unlike discord.js, an administrator bot can always start one.
-- `Role`: `editable` and `permissionsIn(channel)`. Guild channels: `permissionsFor(target)`.
+- `Role`: `editable` and `permissionsIn(channel)`.
+- Guild channels: `permissionsFor(target)`, `viewable`, `manageable`, and `deletable`, plus the `overwritesFor(member)`,
+  `memberPermissions(member, checkAdmin)`, and `rolePermissions(role, checkAdmin)` methods. Like discord.js,
+  `checkAdmin` has no default, while `permissionsFor` always applies it.
+- Voice and stage channels: `joinable`. Voice channels: `speakable`, which is `false` for a timed-out bot unless it is
+  an administrator. `joinable` does not check whether a voice channel is full, because the cache does not index the
+  voice states of a channel.
+- Threads: `viewable`, `manageable`, `editable`, `joinable`, `sendable`, and `unarchivable`, read from the permissions
+  in the parent channel. A thread whose membership is unknown counts as not joined.
+- Every channel: `isSendable()`.
 - `GuildEmoji#deletable` and `GuildInvite#deletable`.
 
 ```ts
 if (member.permissions.has('BanMembers')) await member.ban();
 if (member.kickable) await member.kick();
 channel.permissionsFor(member).has('SendMessages');
+if (thread.sendable) await thread.send('Hello');
 ```
 
 When an entity a getter needs is missing from the cache, it throws a `GatewayError` with the code `GuildUncached`,
@@ -658,11 +679,12 @@ if (member.kickable) await member.kick();
 
 #### Deprecated `fetch*` twins
 
-The other derived getters also have a `fetch*` twin that asks the API for what is not cached, such as
+Most other derived getters also have a `fetch*` twin that asks the API for what is not cached, such as
 `member.fetchKickable()` or `message.fetchDeletable()`. These twins are deprecated and will be removed in a later
 release, so use the getter instead. `Message#fetchEditable()` is removed. `roles.fetchHighest()`,
 `fetchPermissions()`, and `fetchPermissionsIn()` are not deprecated. Entity fetches such as `fetchGuild`,
-`fetchMember`, `client.members.fetchMe`, `roles.fetch()`, and `member.fetchPresence()` stay.
+`fetchMember`, `client.members.fetchMe`, `roles.fetch()`, and `member.fetchPresence()` stay. The channel permission getters,
+such as `channel.viewable` or `thread.sendable`, have no twin.
 
 ## Requesting guild members
 
@@ -776,6 +798,21 @@ as `messageUpdate` do not rely on `equals()`, but `emojiUpdate` and `stickerUpda
 
 </Warning>
 
+<Warning>
+Two types differ from earlier releases:
+
+- `ThreadMember#flags` is a frozen `ThreadMemberFlagsBitField`, not a number. Check a flag with `.has()`, and read the
+  number with `.toJSON()` or `.bitfield`.
+- `GuildPreview#emojis` are `GuildPreviewEmoji`s, not `GuildEmoji`s. They have `guildId` and `roles` as an array of role
+  IDs, and no actions, because the bot may not be in the guild.
+
+</Warning>
+
+Other discord.js members are available too: `guild.vanityURLUses` (`null` until `fetchVanityData()` runs on that
+instance), `GuildScheduledEvent#setImage()` and `createInviteURL()`, `GuildAuditLogsEntry#isAction()`, `Message#actor`
+and `groupActivityApplication`, `Webhook#isUserCreated()`, `DMChannel#recipientIds`, and `archivedAt` on threads.
+`createInviteURL()` invites to the event's channel. An external event has none, so pass `options.channel`.
+
 ```ts
 const member = await client.members.fetch(guildId, userId);
 
@@ -857,6 +894,23 @@ settings `eventWebhooksURL`, `eventWebhooksStatus`, and `eventWebhooksTypes`.
 | `subscriptions(sku)`                         | Returns the `SubscriptionManager` of a SKU or its ID.             |
 
 `Application`, `ClientApplication`, `Team`, and `TeamMember` are exported.
+
+`client.generateInvite(options)` returns the OAuth2 URL that adds the bot to a guild, like discord.js. It takes
+`scopes`, which must include `bot` or `applications.commands`, and optionally `permissions` (with the `bot` scope),
+`guild`, and `disableGuildSelect`. The URL always uses Discord's default API base, even when you set a custom REST
+`api` option:
+
+```ts
+import { OAuth2Scopes, PermissionFlagsBits } from 'discord-api-types/v10';
+
+const url = client.generateInvite({
+	scopes: [OAuth2Scopes.Bot, OAuth2Scopes.ApplicationsCommands],
+	permissions: PermissionFlagsBits.SendMessages
+});
+```
+
+`client.fetchGuildPreview(guild)` resolves to the guild's `GuildPreview`. `client.deleteWebhook(id, { token, reason })`
+deletes a webhook. Pass its `token` to delete it without the bot's authorization.
 
 #### Application commands
 
@@ -983,6 +1037,14 @@ Message components are structures too, like in discord.js: `ActionRow`, `Interac
 `LinkButtonComponent`, the select menus, `TextInputComponent`, and the Components v2 layout classes such as
 `ContainerComponent`, `SectionComponent`, `TextDisplayComponent`, and `MediaGalleryComponent`. `createComponent()`
 builds the matching class from raw component data, and `findComponentByCustomId()` finds a component in a tree.
+
+The collapsible, overflow menu, and color picker components have classes too. `CollapsibleComponent` holds
+`CollapsibleItem`s, each with `label`, `description`, `expanded`, and `components`. `OverflowMenuComponent` holds
+`OverflowMenuGroup`s of `MenuActionItemComponent`s, and each item has a `customId`, or a `url` for a link item.
+`ColorPickerComponent` is a modal component with `customId`, `required`, and `default`, a 24-bit RGB integer. Like
+discord.js, their nullable getters return `null`. `createComponent()` builds these classes, and
+`findComponentByCustomId()` also searches inside overflow menus and collapsible items. `ThumbnailComponent#size`
+(`ThumbnailSize.LargeResponsive` by default) and `Embed#audio` are also available.
 
 ### Messages and `MessagePayload`
 
@@ -1163,7 +1225,7 @@ These errors extend `GatewayError` and carry extra data:
 
 The client reports dispatch, cache, and session store failures through its `error` event.
 
-Codes thrown by the application, monetization, and message APIs include:
+Codes thrown by the application, invite, monetization, and message APIs include:
 
 | Code                                        | When                                                                                 |
 | ------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -1174,6 +1236,9 @@ Codes thrown by the application, monetization, and message APIs include:
 | `ThreadOptionsThreadOnly`                   | `threads.create` receives `type` or `invitable` together with `message`.             |
 | `ThreadPostMessageRequired`                 | `threads.create` in a forum or media channel has no `message`.                       |
 | `ChannelMessagesGuildOnly`                  | `crosspost`, `bulkDelete`, or `startThread` is called in a direct message channel.   |
+| `InvalidMissingScopes`                      | `generateInvite` receives scopes without `bot` or `applications.commands`.           |
+| `InvalidScopesWithPermissions`              | `generateInvite` receives `permissions` without the `bot` scope.                     |
+| `InviteOptionsMissingChannel`               | `createInviteURL` is called on an external scheduled event without `channel`.        |
 
 ## Limitations
 
