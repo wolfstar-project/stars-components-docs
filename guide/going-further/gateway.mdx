@@ -251,7 +251,8 @@ export class MessageLogListener extends EventGatewayListener<'messageDelete'> {
 
 <Tip>
 	`guildDelete` also fires when a guild becomes unavailable during a Discord outage. Check `data.unavailable` before treating it as the bot leaving:
-	when it is `true`, the guild comes back later with a `guildCreate`.
+	when it is `true`, the guild comes back later with a `guildCreate`. With a cache, the client also emits `guildUnavailable` after that `guildDelete`,
+	and `guildAvailable` after the `guildCreate` that brings the guild back.
 </Tip>
 
 ### Wait until the client is ready
@@ -605,6 +606,12 @@ const client = new GatewayClient({
 });
 ```
 
+The client also emits each gateway debug message as `debug`, prefixed with the shard ID, whatever the logger level:
+
+```ts src/bot.ts
+client.on('debug', (message) => console.debug(message));
+```
+
 For metrics, export `client.queueStats.pending` (dispatches waiting) and count `cacheError` and `shardClose` events. A `pending` value that keeps growing means listeners or the cache cannot keep up.
 
 ## Handle errors
@@ -727,9 +734,9 @@ When several processes share data, move the cache to Redis so every process read
 
 | Category                 | Events                                                                                                                                                                                                                                                                                  |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Client and shards        | `clientReady`, `shardReady`, `shardResume`, `shardClose`, `shardError`, `raw`, `dispatch`, `error`                                                                                                                                                                                      |
+| Client and shards        | `clientReady`, `shardReady`, `shardResume`, `shardClose`, `shardError`, `debug`, `raw`, `dispatch`, `error`                                                                                                                                                                             |
 | Cache                    | `cacheError`, `cacheSweep`                                                                                                                                                                                                                                                              |
-| Guilds                   | `guildCreate`, `guildUpdate`, `guildDelete`, `guildIntegrationsUpdate`                                                                                                                                                                                                                  |
+| Guilds                   | `guildCreate`, `guildUpdate`, `guildDelete`, `guildAvailable`, `guildUnavailable`, `guildIntegrationsUpdate`                                                                                                                                                                            |
 | Channels and threads     | `channelCreate`, `channelUpdate`, `channelDelete`, `threadCreate`, `threadUpdate`, `threadDelete`, `threadListSync`, `threadMembersUpdate`, `channelInfo`, `voiceChannelStatusUpdate`, `voiceChannelStartTimeUpdate`                                                                    |
 | Messages                 | `messageCreate`, `messageUpdate`, `messageDelete`, `messageDeleteBulk`, `typingStart`                                                                                                                                                                                                   |
 | Reactions and polls      | `messageReactionAdd`, `messageReactionRemove`, `messageReactionRemoveAll`, `messageReactionRemoveEmoji`, `messagePollVoteAdd`, `messagePollVoteRemove`                                                                                                                                  |
@@ -737,9 +744,11 @@ When several processes share data, move the cache to Redis so every process read
 | Roles                    | `guildRoleCreate`, `guildRoleUpdate`, `guildRoleDelete`                                                                                                                                                                                                                                 |
 | Expressions              | `guildEmojisUpdate`, `emojiCreate`, `emojiUpdate`, `emojiDelete`, `guildStickersUpdate`, `stickerCreate`, `stickerUpdate`, `stickerDelete`, `guildSoundboardSoundCreate`, `guildSoundboardSoundUpdate`, `guildSoundboardSoundDelete`, `guildSoundboardSoundsUpdate`, `soundboardSounds` |
 | Moderation               | `guildBanAdd`, `guildBanRemove`, `guildAuditLogEntryCreate`, `autoModerationRuleCreate`, `autoModerationRuleUpdate`, `autoModerationRuleDelete`, `autoModerationActionExecution`                                                                                                        |
-| Voice and stages         | `voiceStateUpdate`, `voiceServerUpdate`, `stageInstanceCreate`, `stageInstanceUpdate`, `stageInstanceDelete`                                                                                                                                                                            |
+| Voice and stages         | `voiceStateUpdate`, `voiceServerUpdate`, `voiceChannelEffectSend`, `stageInstanceCreate`, `stageInstanceUpdate`, `stageInstanceDelete`                                                                                                                                                  |
 | Scheduled events         | `guildScheduledEventCreate`, `guildScheduledEventUpdate`, `guildScheduledEventDelete`, `guildScheduledEventUserAdd`, `guildScheduledEventUserRemove`                                                                                                                                    |
 | Invites and integrations | `inviteCreate`, `inviteDelete`, `integrationCreate`, `integrationUpdate`, `integrationDelete`                                                                                                                                                                                           |
+| Monetization             | `entitlementCreate`, `entitlementUpdate`, `entitlementDelete`, `subscriptionCreate`, `subscriptionUpdate`, `subscriptionDelete`                                                                                                                                                         |
+| Application commands     | `applicationCommandPermissionsUpdate`                                                                                                                                                                                                                                                   |
 
 <Note>
 	The granular emoji and sticker events compare the update with the cache, so they need an iterable emoji or sticker cache. `guildEmojisUpdate` and
