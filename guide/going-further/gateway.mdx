@@ -257,7 +257,7 @@ export class MessageLogListener extends EventGatewayListener<'messageDelete'> {
 
 ### Wait until the client is ready
 
-`clientReady` fires once every shard is ready and the guilds Discord announced in `READY` have arrived (or `waitGuildTimeout` expired). Check readiness elsewhere with `client.isClientReady()`, and read `client.clientReadyAt` for the time it happened. Each shard also emits `shardReady(shardId, user)` when its own session starts.
+`clientReady` fires once every shard is ready and the guilds Discord announced in `READY` have arrived (or `waitGuildTimeout` expired). Check readiness elsewhere with `client.isClientReady()`, read `client.clientReadyAt` for the time it happened, and `client.uptime` for the milliseconds since. Each shard also emits `shardReady(shardId, user)` when its own session starts.
 
 On `READY`, guilds the bot left while it was offline are emitted as `guildDelete`, so your cleanup logic runs for them too.
 

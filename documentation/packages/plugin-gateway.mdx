@@ -236,7 +236,7 @@ client.on(GatewayEvents.ClientReady, (client) => console.log(`Logged in as ${cli
 ```
 
 After the fact, `client.isClientReady()` returns whether the event fired, and `client.clientReadyAt` holds the `Date`
-it fired at, or `null`.
+it fired at, or `null`. `client.uptime` holds the milliseconds since it first fired, or `null` before.
 
 ### Dispatch ordering
 
@@ -798,6 +798,21 @@ as `messageUpdate` do not rely on `equals()`, but `emojiUpdate` and `stickerUpda
 
 </Warning>
 
+<Warning>
+Two types differ from earlier releases:
+
+- `ThreadMember#flags` is a frozen `ThreadMemberFlagsBitField`, not a number. Check a flag with `.has()`, and read the
+  number with `.toJSON()` or `.bitfield`.
+- `GuildPreview#emojis` are `GuildPreviewEmoji`s, not `GuildEmoji`s. They have `guildId` and `roles` as an array of role
+  IDs, and no actions, because the bot may not be in the guild.
+
+</Warning>
+
+Other discord.js members are available too: `guild.vanityURLUses` (`null` until `fetchVanityData()` runs on that
+instance), `GuildScheduledEvent#setImage()` and `createInviteURL()`, `GuildAuditLogsEntry#isAction()`, `Message#actor`
+and `groupActivityApplication`, `Webhook#isUserCreated()`, `DMChannel#recipientIds`, and `archivedAt` on threads.
+`createInviteURL()` invites to the event's channel. An external event has none, so pass `options.channel`.
+
 ```ts
 const member = await client.members.fetch(guildId, userId);
 
@@ -879,6 +894,23 @@ settings `eventWebhooksURL`, `eventWebhooksStatus`, and `eventWebhooksTypes`.
 | `subscriptions(sku)`                         | Returns the `SubscriptionManager` of a SKU or its ID.             |
 
 `Application`, `ClientApplication`, `Team`, and `TeamMember` are exported.
+
+`client.generateInvite(options)` returns the OAuth2 URL that adds the bot to a guild, like discord.js. It takes
+`scopes`, which must include `bot` or `applications.commands`, and optionally `permissions` (with the `bot` scope),
+`guild`, and `disableGuildSelect`. The URL always uses Discord's default API base, even when you set a custom REST
+`api` option:
+
+```ts
+import { OAuth2Scopes, PermissionFlagsBits } from 'discord-api-types/v10';
+
+const url = client.generateInvite({
+	scopes: [OAuth2Scopes.Bot, OAuth2Scopes.ApplicationsCommands],
+	permissions: PermissionFlagsBits.SendMessages
+});
+```
+
+`client.fetchGuildPreview(guild)` resolves to the guild's `GuildPreview`. `client.deleteWebhook(id, { token, reason })`
+deletes a webhook. Pass its `token` to delete it without the bot's authorization.
 
 #### Application commands
 
@@ -1193,7 +1225,7 @@ These errors extend `GatewayError` and carry extra data:
 
 The client reports dispatch, cache, and session store failures through its `error` event.
 
-Codes thrown by the application, monetization, and message APIs include:
+Codes thrown by the application, invite, monetization, and message APIs include:
 
 | Code                                        | When                                                                                 |
 | ------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -1204,6 +1236,9 @@ Codes thrown by the application, monetization, and message APIs include:
 | `ThreadOptionsThreadOnly`                   | `threads.create` receives `type` or `invitable` together with `message`.             |
 | `ThreadPostMessageRequired`                 | `threads.create` in a forum or media channel has no `message`.                       |
 | `ChannelMessagesGuildOnly`                  | `crosspost`, `bulkDelete`, or `startThread` is called in a direct message channel.   |
+| `InvalidMissingScopes`                      | `generateInvite` receives scopes without `bot` or `applications.commands`.           |
+| `InvalidScopesWithPermissions`              | `generateInvite` receives `permissions` without the `bot` scope.                     |
+| `InviteOptionsMissingChannel`               | `createInviteURL` is called on an external scheduled event without `channel`.        |
 
 ## Limitations
 
