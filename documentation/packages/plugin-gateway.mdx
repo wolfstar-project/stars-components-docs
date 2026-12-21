@@ -995,6 +995,14 @@ Message components are structures too, like in discord.js: `ActionRow`, `Interac
 `ContainerComponent`, `SectionComponent`, `TextDisplayComponent`, and `MediaGalleryComponent`. `createComponent()`
 builds the matching class from raw component data, and `findComponentByCustomId()` finds a component in a tree.
 
+The collapsible, overflow menu, and color picker components have classes too. `CollapsibleComponent` holds
+`CollapsibleItem`s, each with `label`, `description`, `expanded`, and `components`. `OverflowMenuComponent` holds
+`OverflowMenuGroup`s of `MenuActionItemComponent`s, and each item has a `customId`, or a `url` for a link item.
+`ColorPickerComponent` is a modal component with `customId`, `required`, and `default`, a 24-bit RGB integer. Like
+discord.js, their nullable getters return `null`. `createComponent()` builds these classes, and
+`findComponentByCustomId()` also searches inside overflow menus and collapsible items. `ThumbnailComponent#size`
+(`ThumbnailSize.LargeResponsive` by default) and `Embed#audio` are also available.
+
 ### Messages and `MessagePayload`
 
 `Message` follows discord.js, with `reply`, `edit`, `delete`, `forward`, `pin`, `react`, and more. As in discord.js,
