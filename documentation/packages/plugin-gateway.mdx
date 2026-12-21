@@ -599,13 +599,23 @@ Structures also have discord.js's synchronous getters, which read the cache alon
 - `Message`: `editable`, `deletable`, `bulkDeletable`, `pinnable`, `crosspostable`, and `threadable`. `threadable` is
   `true` when the bot can start a thread from the message: a text or announcement channel, no thread yet, and
   `ViewChannel` plus `CreatePublicThreads`. Unlike discord.js, an administrator bot can always start one.
-- `Role`: `editable` and `permissionsIn(channel)`. Guild channels: `permissionsFor(target)`.
+- `Role`: `editable` and `permissionsIn(channel)`.
+- Guild channels: `permissionsFor(target)`, `viewable`, `manageable`, and `deletable`, plus the `overwritesFor(member)`,
+  `memberPermissions(member, checkAdmin)`, and `rolePermissions(role, checkAdmin)` methods. Like discord.js,
+  `checkAdmin` has no default, while `permissionsFor` always applies it.
+- Voice and stage channels: `joinable`. Voice channels: `speakable`, which is `false` for a timed-out bot unless it is
+  an administrator. `joinable` does not check whether a voice channel is full, because the cache does not index the
+  voice states of a channel.
+- Threads: `viewable`, `manageable`, `editable`, `joinable`, `sendable`, and `unarchivable`, read from the permissions
+  in the parent channel. A thread whose membership is unknown counts as not joined.
+- Every channel: `isSendable()`.
 - `GuildEmoji#deletable` and `GuildInvite#deletable`.
 
 ```ts
 if (member.permissions.has('BanMembers')) await member.ban();
 if (member.kickable) await member.kick();
 channel.permissionsFor(member).has('SendMessages');
+if (thread.sendable) await thread.send('Hello');
 ```
 
 When an entity a getter needs is missing from the cache, it throws a `GatewayError` with the code `GuildUncached`,
@@ -669,11 +679,12 @@ if (member.kickable) await member.kick();
 
 #### Deprecated `fetch*` twins
 
-The other derived getters also have a `fetch*` twin that asks the API for what is not cached, such as
+Most other derived getters also have a `fetch*` twin that asks the API for what is not cached, such as
 `member.fetchKickable()` or `message.fetchDeletable()`. These twins are deprecated and will be removed in a later
 release, so use the getter instead. `Message#fetchEditable()` is removed. `roles.fetchHighest()`,
 `fetchPermissions()`, and `fetchPermissionsIn()` are not deprecated. Entity fetches such as `fetchGuild`,
-`fetchMember`, `client.members.fetchMe`, `roles.fetch()`, and `member.fetchPresence()` stay.
+`fetchMember`, `client.members.fetchMe`, `roles.fetch()`, and `member.fetchPresence()` stay. The channel permission getters,
+such as `channel.viewable` or `thread.sendable`, have no twin.
 
 ## Requesting guild members
 

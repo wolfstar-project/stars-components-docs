@@ -387,7 +387,7 @@ const guild = message.guild ?? (await message.fetchGuild());
 
 ### Synchronous getters
 
-Getters that compute from several entities, such as `member.permissions`, `member.permissionsIn(channel)`, `member.kickable`, `member.bannable`, `member.moderatable`, `member.manageable`, `member.displayColor`, `message.editable`, `message.deletable`, and `channel.permissionsFor(member)`, need their inputs in the cache. When one is missing, they throw a `GatewayError` with a code such as `GuildUncached`, `GuildUncachedMe`, `ChannelUncached`, or `GuildMemberUncached`.
+Getters that compute from several entities, such as `member.permissions`, `member.permissionsIn(channel)`, `member.kickable`, `member.bannable`, `member.moderatable`, `member.manageable`, `member.displayColor`, `message.editable`, `message.deletable`, `channel.permissionsFor(member)`, `channel.manageable`, and `thread.sendable`, need their inputs in the cache. When one is missing, they throw a `GatewayError` with a code such as `GuildUncached`, `GuildUncachedMe`, `ChannelUncached`, or `GuildMemberUncached`.
 
 Fetch what the getter needs first:
 
