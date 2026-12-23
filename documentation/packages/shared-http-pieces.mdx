@@ -6,19 +6,19 @@ description: 'Reusable commands and error listeners for Star Networks HTTP-only 
 <CodeGroup>
 
 ```bash npm
-npm install @wolfstar/shared-http-pieces
+npm install @wolfstar/shared-http-pieces @wolfstar/plugin-i18next
 ```
 
 ```bash pnpm
-pnpm add @wolfstar/shared-http-pieces
+pnpm add @wolfstar/shared-http-pieces @wolfstar/plugin-i18next
 ```
 
 ```bash yarn
-yarn add @wolfstar/shared-http-pieces
+yarn add @wolfstar/shared-http-pieces @wolfstar/plugin-i18next
 ```
 
 ```bash bun
-bun add @wolfstar/shared-http-pieces
+bun add @wolfstar/shared-http-pieces @wolfstar/plugin-i18next
 ```
 
 </CodeGroup>
@@ -41,12 +41,42 @@ The shared commands used for Star Network's HTTP-only bots.
 
 - Define `locales/{{lng}}/commands/shared:infoEmbedDescription` as a string. This is the content displayed in `/info`'s embed description.
 - Define the information variables.
-- Importing `@wolfstar/shared-http-pieces/register` registers a `preGenericsInitialization` hook
-  that adds this package's bundled locales and `commands/shared` namespace to your `Client`'s i18n
-  configuration automatically, while retaining the consumer's own locale path and namespaces. As
-  long as it's imported before `new Client(...)`, no manual wiring is required. The bundled locales
-  load regardless of whether `@wolfstar/plugin-i18next/register` is imported before or after it. The resolved path
-  is also exported as `localesPath`, if you need it directly.
+- Install and activate [`@wolfstar/plugin-i18next`](/documentation/packages/plugin-i18next) 5 yourself. It is a peer dependency (`^5.0.0`), and this package does not activate it. See [Internationalization](#internationalization).
+- Importing `@wolfstar/shared-http-pieces/register` adds this package's bundled locales and `commands/shared` namespace
+  to your `Client`'s `i18n` option, while retaining the consumer's own locale path and namespaces. Import it before
+  `new Client(...)`. The resolved path is also exported as `localesPath`, if you need it directly.
+
+## Internationalization
+
+With the Stars CLI, list the plugin's module in `modules` next to this package's module:
+
+```ts
+// stars.config.ts
+import { defineConfig } from '@wolfstar/http-framework/config';
+
+export default defineConfig({ modules: ['@wolfstar/plugin-i18next/module', '@wolfstar/shared-http-pieces/module'] });
+```
+
+Without the CLI, pass the plugin's `./plugin` factory to the client:
+
+```ts
+import { Client } from '@wolfstar/http-framework';
+import i18nPlugin from '@wolfstar/plugin-i18next/plugin';
+import '@wolfstar/shared-http-pieces/register';
+
+const client = new Client({ plugins: [i18nPlugin()], i18n: { defaultName: 'en-US' } });
+```
+
+In both cases, pass `i18n` to the `Client`. The shared locales are merged into that option.
+
+### Upgrading from 3.x
+
+Version 4.0.0 supports `@wolfstar/plugin-i18next` 5, which removed its `/register` entrypoint. This package no longer activates the plugin:
+
+1. Add `@wolfstar/plugin-i18next@^5` to your dependencies.
+2. Activate the plugin as shown in [Internationalization](#internationalization).
+
+See [Migrating from 4.x](/documentation/packages/plugin-i18next#migrating-from-4-x) for the plugin's own changes.
 
 ## Usage
 
@@ -79,11 +109,11 @@ It needs the optional [`@wolfstar/kit`](/documentation/packages/kit) peer depend
 // stars.config.ts
 import { defineConfig } from '@wolfstar/http-framework/config';
 
-export default defineConfig({ modules: ['@wolfstar/shared-http-pieces/module'] });
+export default defineConfig({ modules: ['@wolfstar/plugin-i18next/module', '@wolfstar/shared-http-pieces/module'] });
 ```
 
 The module adds this package's bundled locales with `ctx.addLocales`. The generated `stars:locales` plugin merges them into the `i18n` option before `@wolfstar/plugin-i18next` builds its handler, so your project's own languages and namespaces are kept.
-The module also registers the `@wolfstar/shared-http-pieces/pieces` plugin, which loads the shared commands and listeners and imports `@wolfstar/plugin-i18next/register`.
+The module also registers the `@wolfstar/shared-http-pieces/pieces` plugin, which loads the shared commands and listeners. List `@wolfstar/plugin-i18next/module` in `modules` as well, since this module does not activate the plugin.
 
 You still define the `shared:infoEmbedDescription` key and the information variables, and Sentry is set up the same way as with `register`.
 
