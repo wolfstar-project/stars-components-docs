@@ -68,6 +68,8 @@ const client = new Client({ plugins: [i18nPlugin()], i18n: { defaultName: 'en-US
 ```
 
 In both cases, pass `i18n` to the `Client`. The shared locales are merged into that option.
+Set [`defaultLanguageDirectory`, `backend` and `i18next`](/documentation/packages/plugin-i18next#options) in that `Client` option too.
+Do not set them in the plugin's factory (`i18nPlugin({ ... })`) or in the `i18n` key of `stars.config`. The shared-locales merge cannot see options set there, and overwrites them.
 
 ### Upgrading from 3.x
 
