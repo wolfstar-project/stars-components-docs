@@ -1,0 +1,58 @@
+---
+title: 'Interface: ListenHost'
+description: 'Something that owns the listener and serves the client through Client#fetch, such as the Nitro entry of stars build. (@wolfstar/http-framework)'
+hidden: true
+---
+
+import { ApiHeader, ApiMember, ApiParam, ApiParams, ApiSignature } from '/snippets/api-reference.jsx';
+
+<ApiHeader
+	kind="interface"
+	source={{
+		url: 'https://github.com/wolfstar-project/stars-components/blob/5ce3003f40cc2ad59a68ed864e25aa5d67e8ac4f/packages/http-framework/src/lib/utils/listen-host.ts#L25',
+		label: 'packages/http-framework/src/lib/utils/listen-host.ts:25'
+	}}
+	packageName="@wolfstar/http-framework"
+	packageHref="/documentation/api/http-framework"
+/>
+
+Something that owns the listener and serves the client through [Client#fetch](/documentation/api/http-framework/classes/Client#fetch), such as the Nitro entry of
+`stars build`. While one is registered under [ListenHostKey](/documentation/api/http-framework/variables/ListenHostKey), [Client#listen](/documentation/api/http-framework/classes/Client#listen) binds no port: it hands the
+client to [ListenHost.adopt](/documentation/api/http-framework/interfaces/ListenHost#adopt), then runs [Client#afterListen](/documentation/api/http-framework/classes/Client#afterlisten), so the same `main.ts` runs on `node:http`
+and on Nitro.
+
+<ApiSignature tokens={['interface ListenHost']} />
+
+## Methods
+
+### adopt()
+
+<ApiMember kind="method" source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/5ce3003f40cc2ad59a68ed864e25aa5d67e8ac4f/packages/http-framework/src/lib/utils/listen-host.ts#L26', label: 'packages/http-framework/src/lib/utils/listen-host.ts:26' }}>
+
+<ApiSignature
+	tokens={[
+		'adopt(client: ',
+		['Client', '/documentation/api/http-framework/classes/Client'],
+		', options: ',
+		['ListenHostOptions', '/documentation/api/http-framework/interfaces/ListenHostOptions'],
+		'): void | ',
+		['Promise', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise'],
+		'<void>'
+	]}
+/>
+
+<ApiParams title="Parameters">
+
+<ApiParam name="client" type={[['Client', '/documentation/api/http-framework/classes/Client']]} />
+
+<ApiParam name="options" type={[['ListenHostOptions', '/documentation/api/http-framework/interfaces/ListenHostOptions']]} />
+
+</ApiParams>
+
+<ApiParams title="Returns">
+
+<ApiParam type={['void | ', ['Promise', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise'], '<void>']} />
+
+</ApiParams>
+
+</ApiMember>
