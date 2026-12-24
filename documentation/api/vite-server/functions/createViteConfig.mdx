@@ -9,14 +9,19 @@ import { ApiHeader, ApiParam, ApiParams, ApiSignature } from '/snippets/api-refe
 <ApiHeader
 	kind="function"
 	source={{
-		url: 'https://github.com/wolfstar-project/stars-components/blob/4bfeda7f606e0555b6fc0c846cbf1371d64f917a/packages/vite-server/src/config.ts#L12',
-		label: 'packages/vite-server/src/config.ts:12'
+		url: 'https://github.com/wolfstar-project/stars-components/blob/5ce3003f40cc2ad59a68ed864e25aa5d67e8ac4f/packages/vite-server/src/config.ts#L24',
+		label: 'packages/vite-server/src/config.ts:24'
 	}}
 	packageName="@wolfstar/vite-server"
 	packageHref="/documentation/api/vite-server"
 />
 
 Defaults are applied after Vite loads its config, so explicit project options win.
+
+A project that names no input of its own is built the way `tsdown` builds it: every source file next to the entry
+(minus tests and declarations) is an input, and the modules are kept one-to-one under `build.outDir`. The stores
+load pieces from `dist/commands` and friends at runtime, and a worker is started from its own file, so a single
+bundle would leave them out. A project that sets `build.ssr` or `build.rollupOptions.input` gets what it asked for.
 
 <ApiSignature
 	tokens={[
@@ -29,6 +34,11 @@ Defaults are applied after Vite loads its config, so explicit project options wi
 />
 
 Defaults are applied after Vite loads its config, so explicit project options win.
+
+A project that names no input of its own is built the way `tsdown` builds it: every source file next to the entry
+(minus tests and declarations) is an input, and the modules are kept one-to-one under `build.outDir`. The stores
+load pieces from `dist/commands` and friends at runtime, and a worker is started from its own file, so a single
+bundle would leave them out. A project that sets `build.ssr` or `build.rollupOptions.input` gets what it asked for.
 
 <ApiParams title="Parameters">
 

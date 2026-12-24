@@ -1,0 +1,22 @@
+---
+title: 'Variable: ListenHostKey'
+description: 'Where ListenHost is registered: a Symbol.for key on globalThis, so a host needs no import of this package (the Nitro entry of stars build is generate… (@wolfstar/http-framework)'
+hidden: true
+---
+
+import { ApiHeader, ApiSignature } from '/snippets/api-reference.jsx';
+
+<ApiHeader
+	kind="variable"
+	source={{
+		url: 'https://github.com/wolfstar-project/stars-components/blob/5ce3003f40cc2ad59a68ed864e25aa5d67e8ac4f/packages/http-framework/src/lib/utils/listen-host.ts#L7',
+		label: 'packages/http-framework/src/lib/utils/listen-host.ts:7'
+	}}
+	packageName="@wolfstar/http-framework"
+	packageHref="/documentation/api/http-framework"
+/>
+
+Where [ListenHost](/documentation/api/http-framework/interfaces/ListenHost) is registered: a `Symbol.for` key on `globalThis`, so a host needs no import of this package
+(the Nitro entry of `stars build` is generated code) and a second copy of the framework still finds it.
+
+<ApiSignature tokens={['const ListenHostKey: typeof ', ['ListenHostKey', '/documentation/api/http-framework/variables/ListenHostKey']]} />
