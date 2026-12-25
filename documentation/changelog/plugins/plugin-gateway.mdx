@@ -6,6 +6,37 @@ description: 'Changelog for @wolfstar/plugin-gateway: Gateway (WebSocket) suppor
 
 Changes to [`@wolfstar/plugin-gateway`](https://github.com/wolfstar-project/plugins/tree/main/packages/plugin-gateway). The plugin extends the `@wolfstar/http-framework` client with Discord gateway events, structures, and API managers. For the weekly summary across all packages, see the [changelog overview](/documentation/changelog/index).
 
+## `0.18.0` (2026-12-16)
+
+### Updates
+
+- **Dependencies** — Updated `@wolfstar/plugin-cache` to `0.10.0`. ([#339](https://github.com/wolfstar-project/plugins/pull/339))
+
+### Migration
+
+- **Breaking: `./register` entrypoint removed** — The `@wolfstar/plugin-gateway/register` entrypoint is removed. Activate the plugin through its module in `modules` of `stars.config`, or through its `./plugin` factory where it has one. If you build with the Stars CLI, list the module in `modules` or set `future.compatibilityVersion: 7`, because older compatibility versions import `<package>/register`, which no longer exists. ([#339](https://github.com/wolfstar-project/plugins/pull/339))
+- **Breaking: `@wolfstar/http-framework` 6.1 or later** — The `@wolfstar/http-framework` peer range is now `^6.1.0 || ^7.0.0`. Framework 3 and 5 are no longer supported. ([#339](https://github.com/wolfstar-project/plugins/pull/339))
+
+## `0.17.4` (2026-12-15)
+
+### Updates
+
+- **Dependencies** — Updated third-party dependencies, plus `@wolfstar/plugin-cache` to `0.9.4`. ([#329](https://github.com/wolfstar-project/plugins/pull/329))
+
+### Bug fixes
+
+- **Component accessor types** — Component accessors type-check against the current Discord API definitions. ([#328](https://github.com/wolfstar-project/plugins/pull/328))
+
+## `0.17.3` (2026-12-14)
+
+### Updates
+
+- **`@wolfstar/http-framework` 7 peer** — The peer range also accepts `@wolfstar/http-framework` `^7.0.0`, so you can upgrade the framework without a peer dependency warning. ([#324](https://github.com/wolfstar-project/plugins/pull/324))
+
+### Bug fixes
+
+- **Webhook edit and section accessory types** — Application webhook edits and section accessory types match the current Discord API types. ([#326](https://github.com/wolfstar-project/plugins/pull/326))
+
 ## `0.17.2` (2026-12-03)
 
 ### Updates

@@ -6,6 +6,53 @@ description: 'Changelog for @wolfstar/http-framework: a Sapphire-inspired framew
 
 Changes to [`@wolfstar/http-framework`](https://github.com/wolfstar-project/stars-components/tree/main/packages/http-framework). It provides routing, commands, hot module reloading, and the `stars` CLI for Discord HTTP bots. For the weekly summary across all packages, see the [changelog overview](/documentation/changelog/index).
 
+## `7.3.1` (2026-12-19)
+
+### Bug fixes
+
+- **Reasons for failed command synchronization** — Each scope that fails to synchronize now logs one warning with what it was doing, the command, and the reason Discord gave, such as `Commands: could not update /prune in global scope: Invalid Form Body; name[APPLICATION_COMMAND_TOO_LARGE]: Command exceeds maximum size (8000) (code 50035)`. Before, the log said only `1 scopes failed`. ([#488](https://github.com/wolfstar-project/stars-components/pull/488))
+
+## `7.3.0` (2026-12-18)
+
+### New features
+
+- **`Client#afterListen()`** — Runs what `listen()` runs once its server listens: the `postListen` hooks of the plugins, then the `commands.register: 'on-start'` registration. It runs once per client, and `listen()` calls it. The Nitro server entry calls it before the first request, so plugins that start from `postListen` (the API server of `@wolfstar/plugin-api`, the broker consumer, the scheduled tasks) now start under `experimental.enableNitro`. ([#473](https://github.com/wolfstar-project/stars-components/pull/473))
+- **One entry for `node:http` and Nitro** — `Client#listen()` binds no port when a listen host is registered on `globalThis[ListenHostKey]`. It hands the client, its `postPath`, its port and its address to the host, then runs `afterListen()`. The Nitro server entry registers a host before your entry runs, so a `main.ts` that calls `client.listen()` (or `GatewayClient#start()`) needs no default export. Nitro listens on the port and address you gave unless `NITRO_PORT`/`PORT` and `NITRO_HOST`/`HOST` are set. An entry that default-exports the client still works. ([#474](https://github.com/wolfstar-project/stars-components/pull/474))
+
+### Updates
+
+- **Dependencies** — Updated `@wolfstar/cli` to `3.0.4`.
+
+## `7.2.0` (2026-12-18)
+
+### New features
+
+- **Overflow menu item interactions** — A click on an overflow menu item (Components V2) reaches the interaction handler named by its `custom_id` as a `MessageComponentMenuActionItemInteraction`, instead of throwing `Unsupported message component interaction`. `interaction.isMenuActionItem()` narrows a handler's interaction to it, and every message component interaction gains a `customId` getter. ([#467](https://github.com/wolfstar-project/stars-components/pull/467))
+
+### Updates
+
+- **Dependencies** — Updated `@wolfstar/discord-utilities` to `0.1.5`. ([#467](https://github.com/wolfstar-project/stars-components/pull/467))
+
+### Bug fixes
+
+- **Components without a `custom_id`** — A message component interaction without a `custom_id` is answered with `400` instead of throwing. ([#467](https://github.com/wolfstar-project/stars-components/pull/467))
+
+## `7.1.0` (2026-12-16)
+
+### New features
+
+- **Isolated clients** — Set `isolated: true` in `ClientOptions` to give a client its own container, with its own REST instance, logger, stores, and application command registry. Several Discord applications can then share one process. ([#447](https://github.com/wolfstar-project/stars-components/pull/447))
+- **`ClientManager`** — `ClientManager` routes each path to one client, through `fetch` or `listen`. `Client#destroy` stops one client without touching the others. ([#447](https://github.com/wolfstar-project/stars-components/pull/447))
+- **Receiving client on interactions** — Interactions expose the `client` that received them and its `rest`. ([#447](https://github.com/wolfstar-project/stars-components/pull/447))
+
+### Updates
+
+- **Dependencies** — Updated all non-major dependencies, plus `@wolfstar/cli` to `3.0.3`, `@wolfstar/discord-utilities` to `0.1.4`, and `@wolfstar/schema` to `0.12.3`. ([#454](https://github.com/wolfstar-project/stars-components/pull/454))
+
+### Bug fixes
+
+- **Reloaded commands keep their route** — After a hot reload, or a `loadPiece` call that replaced a loaded command, the command no longer answers `Unknown command name`. Before, unloading the previous command removed the route the new one had just added. ([#449](https://github.com/wolfstar-project/stars-components/pull/449))
+
 ## `7.0.4` (2026-12-10)
 
 ### Updates

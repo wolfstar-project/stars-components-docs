@@ -1,0 +1,19 @@
+---
+title: '@wolfstar/plugin-command-data'
+sidebarTitle: 'plugin-command-data'
+description: 'Changelog for @wolfstar/plugin-command-data: read-only HTTP access to local and deployed application command data.'
+---
+
+Changes to [`@wolfstar/plugin-command-data`](https://github.com/wolfstar-project/plugins/tree/main/packages/plugin-command-data). The plugin exposes the local and deployed application command data of your bot over an authenticated, read-only HTTP API on the `@wolfstar/plugin-api` server. For the weekly summary across all packages, see the [changelog overview](/documentation/changelog/index).
+
+## `0.1.1` (2026-12-18)
+
+### Bug fixes
+
+- **`@wolfstar/plugin-api` 5 peer** — The peer range accepts `@wolfstar/plugin-api` 5 instead of 4, so installing alongside the current `plugin-api` no longer fails on the peer. ([#346](https://github.com/wolfstar-project/plugins/pull/346))
+
+## `0.1.0` (2026-12-17)
+
+### New features
+
+- **Initial release** — An opt-in, read-only plugin that serves the local registration payloads at `GET /commands` and the deployed global commands at `GET /commands/deployed` on the `@wolfstar/plugin-api` server. Authentication is required: pass a bearer token, a function, or an explicit `auth: false`. ([#338](https://github.com/wolfstar-project/plugins/pull/338))

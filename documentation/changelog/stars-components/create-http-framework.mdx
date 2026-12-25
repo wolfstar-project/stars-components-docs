@@ -6,6 +6,34 @@ description: 'Changelog for @wolfstar/create-http-framework: Create a new WolfSt
 
 Changes to [`@wolfstar/create-http-framework`](https://github.com/wolfstar-project/stars-components/tree/main/packages/create-http-framework). This package scaffolds new bot projects for the WolfStar HTTP Framework. For the weekly summary across all packages, see the [changelog overview](/documentation/changelog/index).
 
+## `2.12.1` (2026-12-18)
+
+### Bug fixes
+
+- **`stars typecheck` in new projects** — The generated `src/lib/types/augments.ts` no longer imports `IntegerString`, which already resolves to the export of `@wolfstar/env-utilities` inside its `declare module` block. Before, `stars typecheck` failed with TS6196 under `noUnusedLocals`. ([#477](https://github.com/wolfstar-project/stars-components/pull/477))
+
+## `2.12.0` (2026-12-18)
+
+### New features
+
+- **One entry for every build with `--build vite-nitro`** — Projects scaffolded with `--build vite-nitro` get the same entry as the other builds: `src/main.ts` calls `client.listen()` (`client.start()` with `--gateway`) instead of default-exporting the client, and the project reads `HTTP_ADDRESS` and `HTTP_PORT`. Nitro listens on them unless the platform sets `PORT` or `NITRO_PORT`. ([#475](https://github.com/wolfstar-project/stars-components/pull/475))
+
+### Bug fixes
+
+- **`--i18n` projects build again** — The template registers `@wolfstar/plugin-i18next` with its `./plugin` factory in the `plugins` option of the client. Version 5 of the plugin removed the `./register` entrypoint the template imported. ([#476](https://github.com/wolfstar-project/stars-components/pull/476))
+
+## `2.11.6` (2026-12-16)
+
+### Updates
+
+- **Dependencies** — Updated all non-major dependencies. ([#454](https://github.com/wolfstar-project/stars-components/pull/454))
+
+## `2.11.5` (2026-12-12)
+
+### Bug fixes
+
+- **Local-only Redis in generated projects** — The `compose.yaml` that the scaffolder generates for Redis listens on `127.0.0.1` only, so the database is no longer reachable from other hosts, and it has a health check. ([#440](https://github.com/wolfstar-project/stars-components/pull/440))
+
 ## `2.11.4` (2026-12-10)
 
 ### Updates
