@@ -6,6 +6,22 @@ description: "Changelog for @wolfstar/shared-http-pieces: The common pieces for 
 
 Changes to [`@wolfstar/shared-http-pieces`](https://github.com/wolfstar-project/stars-components/tree/main/packages/shared-http-pieces). This package provides shared commands and listeners for Star Network's HTTP-only bots. For the weekly summary across all packages, see the [changelog overview](/documentation/changelog/index).
 
+## `4.0.0` (2026-12-23)
+
+### Updates
+
+- **`@wolfstar/plugin-i18next` 5 support** — The package supports `@wolfstar/plugin-i18next` 5, which removed its `./register` entrypoint. ([#495](https://github.com/wolfstar-project/stars-components/pull/495))
+
+### Migration
+
+- **Breaking: activate `@wolfstar/plugin-i18next` yourself** — This package no longer activates the i18next plugin, and `@wolfstar/plugin-i18next` `^5.0.0` is now a peer dependency. Add `@wolfstar/plugin-i18next@^5` to your dependencies. With the Stars CLI, list `@wolfstar/plugin-i18next/module` in `modules` in `stars.config`. Without it, pass `plugins: [i18nPlugin()]` from `@wolfstar/plugin-i18next/plugin` to the `Client`. ([#495](https://github.com/wolfstar-project/stars-components/pull/495))
+
+## `3.1.5` (2026-12-19)
+
+### Bug fixes
+
+- **Explicit contexts for `/info`** — `/info` declares its contexts (servers, direct messages with the bot, other private channels) and integration types (server and user install). Before, Discord kept the contexts the command was first deployed with, and the command registry updated `/info` at every start. ([#483](https://github.com/wolfstar-project/stars-components/pull/483))
+
 ## `3.1.4` (2026-12-16)
 
 ### Updates

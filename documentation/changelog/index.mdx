@@ -11,14 +11,14 @@ Weekly summaries of user-facing changes to Stars Components and the WolfStar plu
 
 | Package                                  | Latest version | Changelog                                                                      |
 | ---------------------------------------- | -------------- | ------------------------------------------------------------------------------ |
-| `@wolfstar/http-framework`               | `7.1.0`        | [View](/documentation/changelog/stars-components/http-framework)               |
+| `@wolfstar/http-framework`               | `7.3.1`        | [View](/documentation/changelog/stars-components/http-framework)               |
 | `@wolfstar/decorators`                   | `0.1.7`        | [View](/documentation/changelog/stars-components/decorators)                   |
 | `@wolfstar/kit`                          | `0.3.4`        | [View](/documentation/changelog/stars-components/kit)                          |
-| `@wolfstar/cli`                          | `3.0.3`        | [View](/documentation/changelog/stars-components/cli)                          |
+| `@wolfstar/cli`                          | `3.0.5`        | [View](/documentation/changelog/stars-components/cli)                          |
 | `@wolfstar/schema`                       | `0.12.3`       | [View](/documentation/changelog/stars-components/schema)                       |
-| `@wolfstar/vite-server`                  | `0.5.7`        | [View](/documentation/changelog/stars-components/vite-server)                  |
-| `@wolfstar/nitro-server`                 | `0.2.18`       | [View](/documentation/changelog/stars-components/nitro-server)                 |
-| `@wolfstar/create-http-framework`        | `2.11.6`       | [View](/documentation/changelog/stars-components/create-http-framework)        |
+| `@wolfstar/vite-server`                  | `0.6.0`        | [View](/documentation/changelog/stars-components/vite-server)                  |
+| `@wolfstar/nitro-server`                 | `0.4.0`        | [View](/documentation/changelog/stars-components/nitro-server)                 |
+| `@wolfstar/create-http-framework`        | `2.12.1`       | [View](/documentation/changelog/stars-components/create-http-framework)        |
 | `@wolfstar/i18next-backend`              | `2.1.2`        | [View](/documentation/changelog/stars-components/i18next-backend)              |
 | `@wolfstar/i18next-type-generator`       | `3.1.10`       | [View](/documentation/changelog/stars-components/i18next-type-generator)       |
 | `@wolfstar/http-framework-test-utils`    | `5.0.3`        | [View](/documentation/changelog/stars-components/http-framework-test-utils)    |
@@ -27,9 +27,9 @@ Weekly summaries of user-facing changes to Stars Components and the WolfStar plu
 | `@wolfstar/experiments`                  | `0.1.3`        | [View](/documentation/changelog/stars-components/experiments)                  |
 | `@wolfstar/safe-fetch`                   | `2.0.4`        | [View](/documentation/changelog/stars-components/safe-fetch)                   |
 | `@wolfstar/start-banner`                 | `2.1.6`        | [View](/documentation/changelog/stars-components/start-banner)                 |
-| `@wolfstar/shared-http-pieces`           | `3.1.4`        | [View](/documentation/changelog/stars-components/shared-http-pieces)           |
+| `@wolfstar/shared-http-pieces`           | `4.0.0`        | [View](/documentation/changelog/stars-components/shared-http-pieces)           |
 | `@wolfstar/shared-influx-pieces`         | `2.0.4`        | [View](/documentation/changelog/stars-components/shared-influx-pieces)         |
-| `@wolfstar/discord-utilities`            | `0.1.4`        | [View](/documentation/changelog/stars-components/discord-utilities)            |
+| `@wolfstar/discord-utilities`            | `0.1.5`        | [View](/documentation/changelog/stars-components/discord-utilities)            |
 | `@wolfstar/influx-utilities`             | `1.1.10`       | [View](/documentation/changelog/stars-components/influx-utilities)             |
 | `@wolfstar/reddit-helpers`               | `2.0.4`        | [View](/documentation/changelog/stars-components/reddit-helpers)               |
 | `@wolfstar/rust-regex`                   | `0.1.4`        | [View](/documentation/changelog/stars-components/rust-regex)                   |
@@ -48,7 +48,7 @@ Weekly summaries of user-facing changes to Stars Components and the WolfStar plu
 | `@wolfstar/plugin-api`                  | `5.0.0`        | [View](/documentation/changelog/plugins/plugin-api)                  |
 | `@wolfstar/plugin-broker`               | `0.11.0`       | [View](/documentation/changelog/plugins/plugin-broker)               |
 | `@wolfstar/plugin-cache`                | `0.10.0`       | [View](/documentation/changelog/plugins/plugin-cache)                |
-| `@wolfstar/plugin-command-data`         | `0.1.0`        | [View](/documentation/changelog/plugins/plugin-command-data)         |
+| `@wolfstar/plugin-command-data`         | `0.1.1`        | [View](/documentation/changelog/plugins/plugin-command-data)         |
 | `@wolfstar/plugin-gateway`              | `0.18.0`       | [View](/documentation/changelog/plugins/plugin-gateway)              |
 | `@wolfstar/plugin-i18next`              | `5.0.0`        | [View](/documentation/changelog/plugins/plugin-i18next)              |
 | `@wolfstar/plugin-linked-roles`         | `0.2.0`        | [View](/documentation/changelog/plugins/plugin-linked-roles)         |
@@ -60,6 +60,29 @@ Weekly summaries of user-facing changes to Stars Components and the WolfStar plu
 | `@wolfstar/plugin-voice`                | `0.1.0`        | [View](/documentation/changelog/plugins/plugin-voice)                |
 
 ## Weekly summaries
+
+## 2026-12-25
+
+`http-framework` `7.3.0` runs the same `client.listen()` entry on `node:http` and Nitro, `nitro-server` `0.4.0` runs `node:cluster` shard managers, `vite-server` `0.6.0` builds one file per module, and `shared-http-pieces` `4.0.0` moves to `plugin-i18next` 5.
+
+### New features
+
+- **One entry for `node:http` and Nitro** — In [`@wolfstar/http-framework`](/documentation/packages/http-framework) `7.3.0`, a `main.ts` that calls `client.listen()` (or `GatewayClient#start()`) runs unchanged under [`@wolfstar/nitro-server`](/documentation/packages/nitro-server) `0.3.0` and needs no default export. The new `Client#afterListen()` runs the `postListen` hooks and the `commands.register: 'on-start'` registration, so plugins such as the `@wolfstar/plugin-api` server, the broker consumer, and the scheduled tasks now start under `experimental.enableNitro`. [`@wolfstar/create-http-framework`](/documentation/packages/create-http-framework) `2.12.0` scaffolds this entry for `--build vite-nitro`. See the [`http-framework` changelog](/documentation/changelog/stars-components/http-framework).
+- **Shard managers under Nitro** — [`@wolfstar/nitro-server`](/documentation/packages/nitro-server) `0.4.0` runs a `node:cluster` shard manager, such as the `ClusterStrategy` of `@wolfstar/plugin-sharder`, with the workers sharing one port. It requires Nitro `3.0.261029-rc` or later.
+- **Per-file Vite builds** — [`@wolfstar/vite-server`](/documentation/packages/vite-server) `0.6.0` builds like `tsdown` when the project names no input: each source module is emitted to its own file under `build.outDir` and dependencies stay in `node_modules`. See the [`vite-server` changelog](/documentation/changelog/stars-components/vite-server).
+- **Overflow menu item interactions** — In [`@wolfstar/http-framework`](/documentation/packages/http-framework) `7.2.0`, clicks on overflow menu items (Components V2) reach their handler as a `MessageComponentMenuActionItemInteraction`, narrowed with `interaction.isMenuActionItem()`. [`@wolfstar/discord-utilities`](/documentation/packages/discord-utilities) `0.1.5` adds `OverflowMenuLimits` and `MenuActionItemLimits`.
+
+### Updates
+
+- **Breaking: `shared-http-pieces` needs `plugin-i18next` 5** — [`@wolfstar/shared-http-pieces`](/documentation/packages/shared-http-pieces) `4.0.0` no longer activates the i18next plugin and has `@wolfstar/plugin-i18next` `^5.0.0` as a peer dependency. Add it to your dependencies, then list `@wolfstar/plugin-i18next/module` in `modules` of `stars.config`, or pass `plugins: [i18nPlugin()]` to the `Client`. See the [`shared-http-pieces` changelog](/documentation/changelog/stars-components/shared-http-pieces).
+- **Dependencies** — Updated `@wolfstar/cli` to `3.0.5`.
+
+### Bug fixes
+
+- **Reasons for failed command synchronization** — [`@wolfstar/http-framework`](/documentation/packages/http-framework) `7.3.1` logs one warning per failed scope with the command and the reason Discord gave, instead of only `1 scopes failed`.
+- **Nitro shutdown** — [`@wolfstar/nitro-server`](/documentation/packages/nitro-server) `0.3.1` exits on `SIGINT` and `SIGTERM` once Nitro closes, so a gateway connection or Redis client no longer keeps the process alive until `SIGKILL`.
+- **New projects build and pass type checks again** — [`@wolfstar/create-http-framework`](/documentation/packages/create-http-framework) `2.12.0` registers `@wolfstar/plugin-i18next` through its `./plugin` factory so `--i18n` projects build, and `2.12.1` fixes a TS6196 error in `stars typecheck`.
+- **Peers and command contexts** — [`@wolfstar/plugin-command-data`](/documentation/changelog/plugins/plugin-command-data) `0.1.1` accepts `@wolfstar/plugin-api` 5 as its peer, and [`@wolfstar/shared-http-pieces`](/documentation/packages/shared-http-pieces) `3.1.5` gives `/info` explicit contexts and integration types, so it is no longer updated at every start.
 
 ## 2026-12-18
 

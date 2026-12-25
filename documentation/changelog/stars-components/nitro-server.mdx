@@ -6,6 +6,32 @@ description: 'Changelog for @wolfstar/nitro-server: Nitro server integration for
 
 Changes to [`@wolfstar/nitro-server`](https://github.com/wolfstar-project/stars-components/tree/main/packages/nitro-server). This package provides the optional, experimental Nitro builder for Stars projects. For the weekly summary across all packages, see the [changelog overview](/documentation/changelog/index).
 
+## `0.4.0` (2026-12-19)
+
+### New features
+
+- **`node:cluster` shard managers** — The Nitro entry runs a `node:cluster` shard manager, such as the `ClusterStrategy` of `@wolfstar/plugin-sharder`. The workers share one port, and the primary opens no server and exits once no shard is left. Requires Nitro `3.0.261029-rc` or later. ([#484](https://github.com/wolfstar-project/stars-components/pull/484))
+
+## `0.3.1` (2026-12-19)
+
+### Bug fixes
+
+- **Exit on `SIGINT` and `SIGTERM`** — A `node-server` build ends on `SIGINT` and `SIGTERM` as `node:http` does. Before, the graceful shutdown of Nitro closed its server and returned, so a gateway connection or a Redis client kept the process alive until `SIGKILL`. Once Nitro closes, the entry exits with code 130 or 143, unless your entry added its own handler for the signal. ([#480](https://github.com/wolfstar-project/stars-components/pull/480))
+
+## `0.3.0` (2026-12-18)
+
+### New features
+
+- **Unchanged `node:http` entry** — The Nitro server entry registers a listen host before your entry runs, so a `main.ts` that calls `client.listen()` (or `GatewayClient#start()`) runs unchanged under Nitro and needs no default export. Nitro listens on the port and address the client gave unless `NITRO_PORT`/`PORT` and `NITRO_HOST`/`HOST` are set. An entry that default-exports the client still works. ([#474](https://github.com/wolfstar-project/stars-components/pull/474))
+
+### Updates
+
+- **Dependencies** — Updated `@wolfstar/vite-server` to `0.6.0`. ([#471](https://github.com/wolfstar-project/stars-components/pull/471))
+
+### Bug fixes
+
+- **`postListen` hooks under Nitro** — The entry calls `Client#afterListen()` before the first request, so plugins that start from `postListen` (the API server of `@wolfstar/plugin-api`, the broker consumer, the scheduled tasks) now start under `experimental.enableNitro`. ([#473](https://github.com/wolfstar-project/stars-components/pull/473))
+
 ## `0.2.18` (2026-12-16)
 
 ### Updates

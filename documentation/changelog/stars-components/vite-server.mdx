@@ -6,6 +6,12 @@ description: 'Changelog for @wolfstar/vite-server: Vite build and watch integrat
 
 Changes to [`@wolfstar/vite-server`](https://github.com/wolfstar-project/stars-components/tree/main/packages/vite-server). This package provides the optional Vite builder for Stars projects, handling build and watch modes while preserving CLI configuration and plugin registration. For the weekly summary across all packages, see the [changelog overview](/documentation/changelog/index).
 
+## `0.6.0` (2026-12-18)
+
+### New features
+
+- **Per-file builds like `tsdown`** — When the project names no input of its own, every source file next to the entry is an input (tests and declaration files excluded), each module is emitted to its own file under `build.outDir`, and dependencies stay in `node_modules`, linked workspace packages included. The stores load pieces from `dist/commands` and similar folders, and a worker starts from its own file, which a single bundle left out. A project that sets `build.ssr` or `build.rollupOptions.input` still gets only that input. ([#471](https://github.com/wolfstar-project/stars-components/pull/471))
+
 ## `0.5.7` (2026-12-16)
 
 ### Updates
