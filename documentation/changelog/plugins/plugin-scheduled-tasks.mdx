@@ -6,6 +6,24 @@ description: 'Changelog for @wolfstar/plugin-scheduled-tasks: schedule one-off a
 
 Changes to [`@wolfstar/plugin-scheduled-tasks`](https://github.com/wolfstar-project/plugins/tree/main/packages/plugin-scheduled-tasks). The plugin adds scheduled tasks to `@wolfstar/http-framework`, run by a BullMQ worker. For the weekly summary across all packages, see the [changelog overview](/documentation/changelog/index).
 
+## `0.6.0` (2026-12-16)
+
+### Migration
+
+- **Breaking: `./register` entrypoint removed** — The `@wolfstar/plugin-scheduled-tasks/register` entrypoint is removed. Activate the plugin through its module in `modules` of `stars.config`, or through its `./plugin` factory where it has one. If you build with the Stars CLI, list the module in `modules` or set `future.compatibilityVersion: 7`, because older compatibility versions import `<package>/register`, which no longer exists. ([#339](https://github.com/wolfstar-project/plugins/pull/339))
+
+## `0.5.3` (2026-12-15)
+
+### Updates
+
+- **Dependencies** — Updated third-party dependencies. ([#329](https://github.com/wolfstar-project/plugins/pull/329))
+
+## `0.5.2` (2026-12-14)
+
+### Updates
+
+- **`@wolfstar/http-framework` 7 peer** — The peer range also accepts `@wolfstar/http-framework` `^7.0.0`, so you can upgrade the framework without a peer dependency warning. ([#324](https://github.com/wolfstar-project/plugins/pull/324))
+
 ## `0.5.1` (2026-12-03)
 
 ### Updates

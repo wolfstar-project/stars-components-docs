@@ -6,6 +6,29 @@ description: 'Changelog for @wolfstar/plugin-api: the standalone REST API server
 
 Changes to [`@wolfstar/plugin-api`](https://github.com/wolfstar-project/plugins/tree/main/packages/plugin-api). The plugin adds a standalone REST API server to your Stars bot, with routes, middleware, and a router. For the weekly summary across all packages, see the [changelog overview](/documentation/changelog/index).
 
+## `5.0.0` (2026-12-16)
+
+### Migration
+
+- **Breaking: `./register` entrypoint removed** — The legacy `@wolfstar/plugin-api/register` entrypoint and its `Plugin` class are removed. Activate the plugin through `@wolfstar/plugin-api/module` in `modules` of `stars.config`, or pass the `@wolfstar/plugin-api/plugin` factory to `plugins` or `Client.use`. If you build with the Stars CLI, list the module in `modules` or set `future.compatibilityVersion: 7`, because older compatibility versions import `<package>/register`, which no longer exists. ([#339](https://github.com/wolfstar-project/plugins/pull/339))
+- **Breaking: `@wolfstar/http-framework` 6.1 or later** — The `@wolfstar/http-framework` peer range is now `^6.1.0 || ^7.0.0`. Framework 3 and 5 are no longer supported. ([#339](https://github.com/wolfstar-project/plugins/pull/339))
+
+## `4.0.3` (2026-12-15)
+
+### Updates
+
+- **Dependencies** — Updated third-party dependencies. ([#333](https://github.com/wolfstar-project/plugins/pull/333), [#329](https://github.com/wolfstar-project/plugins/pull/329))
+
+### Bug fixes
+
+- **No legacy plugin warning** — The `./register` entrypoint registers as an object plugin, so `@wolfstar/http-framework` 6.1.0 and later no longer warns with `HTTP_FRAMEWORK_LEGACY_PLUGIN`. Older framework versions keep using the hook registration methods. ([#332](https://github.com/wolfstar-project/plugins/pull/332))
+
+## `4.0.2` (2026-12-14)
+
+### Updates
+
+- **`@wolfstar/http-framework` 7 peer** — The peer range also accepts `@wolfstar/http-framework` `^7.0.0`, so you can upgrade the framework without a peer dependency warning. ([#324](https://github.com/wolfstar-project/plugins/pull/324))
+
 ## `4.0.1` (2026-12-03)
 
 ### Updates
