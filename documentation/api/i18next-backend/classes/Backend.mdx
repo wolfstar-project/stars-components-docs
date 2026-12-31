@@ -9,7 +9,7 @@ import { ApiHeader, ApiHierarchy, ApiMember, ApiParam, ApiParams, ApiSignature }
 <ApiHeader
 	kind="class"
 	source={{
-		url: 'https://github.com/wolfstar-project/stars-components/blob/4bfeda7f606e0555b6fc0c846cbf1371d64f917a/packages/i18next-backend/src/index.ts#L6',
+		url: 'https://github.com/wolfstar-project/stars-components/blob/a18b591c1cba473d9f285f292773170cd2568d63/packages/i18next-backend/src/index.ts#L6',
 		label: 'index.ts:6'
 	}}
 	packageName="@wolfstar/i18next-backend"
@@ -54,7 +54,7 @@ import { ApiHeader, ApiHierarchy, ApiMember, ApiParam, ApiParams, ApiSignature }
 
 ### callbackApi
 
-<ApiMember kind="property" badges={['readonly']} signature={['readonly callbackApi: true']} source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/4bfeda7f606e0555b6fc0c846cbf1371d64f917a/packages/i18next-backend/src/index.ts#L9', label: 'index.ts:9' }}>
+<ApiMember kind="property" badges={['readonly']} signature={['readonly callbackApi: true']} source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/a18b591c1cba473d9f285f292773170cd2568d63/packages/i18next-backend/src/index.ts#L9', label: 'index.ts:9' }}>
 
 `read()` answers through its callback; i18next 27 uses this instead of guessing from the parameter count.
 
@@ -67,7 +67,7 @@ import { ApiHeader, ApiHierarchy, ApiMember, ApiParam, ApiParams, ApiSignature }
 	badges={['readonly']}
 	signature={['readonly type: "backend"']}
 	source={{
-		url: 'https://github.com/wolfstar-project/stars-components/blob/4bfeda7f606e0555b6fc0c846cbf1371d64f917a/packages/i18next-backend/src/index.ts#L7',
+		url: 'https://github.com/wolfstar-project/stars-components/blob/a18b591c1cba473d9f285f292773170cd2568d63/packages/i18next-backend/src/index.ts#L7',
 		label: 'index.ts:7'
 	}}
 />
@@ -79,7 +79,7 @@ import { ApiHeader, ApiHierarchy, ApiMember, ApiParam, ApiParams, ApiSignature }
 	badges={['static', 'readonly']}
 	signature={['static readonly type: "backend"']}
 	source={{
-		url: 'https://github.com/wolfstar-project/stars-components/blob/4bfeda7f606e0555b6fc0c846cbf1371d64f917a/packages/i18next-backend/src/index.ts#L54',
+		url: 'https://github.com/wolfstar-project/stars-components/blob/a18b591c1cba473d9f285f292773170cd2568d63/packages/i18next-backend/src/index.ts#L54',
 		label: 'index.ts:54'
 	}}
 />
@@ -88,7 +88,7 @@ import { ApiHeader, ApiHierarchy, ApiMember, ApiParam, ApiParams, ApiSignature }
 
 ### init()
 
-<ApiMember kind="method" source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/4bfeda7f606e0555b6fc0c846cbf1371d64f917a/packages/i18next-backend/src/index.ts#L13', label: 'index.ts:13' }}>
+<ApiMember kind="method" source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/a18b591c1cba473d9f285f292773170cd2568d63/packages/i18next-backend/src/index.ts#L13', label: 'index.ts:13' }}>
 
 <ApiSignature
 	tokens={[
@@ -112,12 +112,13 @@ import { ApiHeader, ApiHierarchy, ApiMember, ApiParam, ApiParams, ApiSignature }
 
 ### read()
 
-<ApiMember kind="method" source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/4bfeda7f606e0555b6fc0c846cbf1371d64f917a/packages/i18next-backend/src/index.ts#L18', label: 'index.ts:18' }}>
+<ApiMember kind="method" source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/a18b591c1cba473d9f285f292773170cd2568d63/packages/i18next-backend/src/index.ts#L18', label: 'index.ts:18' }}>
 
 <ApiSignature tokens={['read(language: string, namespace: string, callback: ReadCallback): void']} />
 
 Load a namespace. With `callbackApi: false`, implement it as `read(language, namespace)`
-returning the data or a promise of it (the `void` return type accepts both forms).
+returning the data or a promise of it. With `callbackApi: true` the return value is ignored,
+so the return type is `unknown`, which accepts both forms.
 
 <ApiParams title="Parameters">
 
