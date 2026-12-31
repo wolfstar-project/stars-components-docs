@@ -273,7 +273,7 @@ npm create @wolfstar/http-framework@latest my-discord-bot -- --language ts --bui
 ```
 
 - A bundle has no `commands` directory to scan, so `src/main.ts` imports and loads the example commands explicitly. Add your own commands there.
-- With Nitro, `src/main.ts` default-exports the client instead of calling `listen()`. The port comes from `PORT` in `.env` instead of `HTTP_PORT`.
+- With Nitro, `src/main.ts` still calls `client.listen()` (or `client.start()` with `--gateway`), as a `node:http` bot does. [Nitro takes the client](/documentation/packages/nitro-server#plugins) and listens on `HTTP_ADDRESS`:`HTTP_PORT` from `.env`, unless the platform sets `PORT` or `NITRO_PORT`.
 - The `main` field and `start` script point to the `node-server` preset's output, `.output/server/index.mjs`. If you change `nitro.preset` to target another platform, deploy that platform's `.output/` instead of running `npm start`. With `--gateway`, only a preset that keeps a server alive can hold the gateway connection open.
 - Nitro can't be combined with `--sharder`. The sharder's manager process has no client for Nitro to forward requests to, so the CLI exits with an error.
 
