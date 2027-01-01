@@ -100,12 +100,13 @@ If no `bull.connection` is set in either place, the plugin throws a `TypeError` 
 | -------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `bull`               | —                   | BullMQ's `QueueOptions`. `bull.connection` is required and the worker also uses it.                                                                  |
 | `queue`              | `"scheduled-tasks"` | The name of the BullMQ queue.                                                                                                                        |
+| `consume`            | `true`              | Whether this process runs the tasks. See [Creating tasks without running them](#creating-tasks-without-running-them).                                |
 | `loadErrorListeners` | `true`              | Load the listeners that log task and connection errors through `container.logger`.                                                                   |
 | `ready`              | —                   | A function that tells whether the app is ready, for tasks that wait for it. See [Waiting for the app to be ready](#waiting-for-the-app-to-be-ready). |
 | `readyTimeout`       | `30000`             | How long a job waits for `ready`, in milliseconds.                                                                                                   |
 | `readyDelay`         | `30000`             | How long a job that timed out waiting for `ready` is pushed back, in milliseconds.                                                                   |
 
-In `ClientOptions`, `tasks` accepts `bull`, `queue`, `ready`, `readyTimeout`, and `readyDelay`, and `loadScheduledTaskErrorListeners` overrides
+In `ClientOptions`, `tasks` accepts `bull`, `queue`, `consume`, `ready`, `readyTimeout`, and `readyDelay`, and `loadScheduledTaskErrorListeners` overrides
 `loadErrorListeners`.
 
 ## Writing a task
@@ -158,7 +159,8 @@ await container.tasks.create({ name: 'unmute', payload: { guildId, userId } }, 3
 
 ## Repeated tasks
 
-A task with an `interval` in milliseconds or a cron `pattern` is scheduled when the client starts listening:
+A task with an `interval` in milliseconds or a cron `pattern` is scheduled when the client starts listening, unless
+`consume` is `false`:
 
 ```ts src/scheduled-tasks/report.ts
 import { ScheduledTask } from '@wolfstar/plugin-scheduled-tasks';
@@ -185,6 +187,27 @@ named after the task. Changing the `pattern` or `interval` in your code replaces
 
 Deleting the piece does not delete the scheduler from Redis. Remove it with `container.tasks.deleteRepeated('report')`,
 and list existing schedulers with `container.tasks.listRepeated()`.
+
+## Creating tasks without running them
+
+Set `consume: false` on a process that should create tasks but never run them. That process can still call `create`,
+`get`, `list`, `delete` and the other methods of `container.tasks`, but it opens no BullMQ worker and does not schedule
+the repeated tasks. Another process that uses the same `queue` and `bull.prefix` must run with `consume` left at `true`:
+it runs the tasks and owns the schedules of the repeated ones.
+
+This suits a bot that serves its interactions from one process and holds the gateway in another, such as a Cloudflare
+Worker next to a Node.js process:
+
+```ts
+import { Client } from '@wolfstar/http-framework';
+import { scheduledTasks } from '@wolfstar/plugin-scheduled-tasks';
+
+const client = new Client({
+	plugins: [scheduledTasks({ bull: { connection: { host: 'localhost', port: 6379 } }, consume: false })]
+});
+```
+
+With `consume: false`, `close()` closes only the queue.
 
 ## Waiting for the app to be ready
 
