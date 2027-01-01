@@ -6,6 +6,28 @@ description: 'Changelog for @wolfstar/plugin-gateway: Gateway (WebSocket) suppor
 
 Changes to [`@wolfstar/plugin-gateway`](https://github.com/wolfstar-project/plugins/tree/main/packages/plugin-gateway). The plugin extends the `@wolfstar/http-framework` client with Discord gateway events, structures, and API managers. For the weekly summary across all packages, see the [changelog overview](/documentation/changelog/index).
 
+## `0.19.0` (2026-12-31)
+
+### New features
+
+- **Collapsible, overflow menu, and color picker components** — `CollapsibleComponent` with its `CollapsibleItem`s, `OverflowMenuComponent` with its `OverflowMenuGroup`s of `MenuActionItemComponent`s, and `ColorPickerComponent` match discord.js. `createComponent` builds them, and `findComponentByCustomId` searches overflow menus and collapsible items. `ThumbnailComponent#size` and `Embed#audio` are new. ([#358](https://github.com/wolfstar-project/plugins/pull/358))
+- **Missing discord.js events** — The client emits `subscriptionCreate`, `subscriptionUpdate`, `subscriptionDelete`, `applicationCommandPermissionsUpdate`, `voiceChannelEffectSend` (with the new `VoiceChannelEffect` structure), `guildAvailable`, `guildUnavailable`, and `debug`. ([#356](https://github.com/wolfstar-project/plugins/pull/356))
+- **Channel permission getters** — Guild channels get `viewable`, `manageable`, `deletable`, `overwritesFor()`, `memberPermissions()`, and `rolePermissions()`. Voice and stage channels get `joinable`, and voice channels get `speakable`. Threads get `viewable`, `manageable`, `editable`, `joinable`, `sendable`, and `unarchivable`. Every channel gets `isSendable()`. Like `permissionsFor`, the getters read the cache: they return a value with a synchronous cache and a promise with an asynchronous store. ([#359](https://github.com/wolfstar-project/plugins/pull/359))
+- **More discord.js members** — `GatewayClient` gets `uptime`, `generateInvite()`, `fetchGuildPreview()`, and `deleteWebhook()`. `Guild#vanityURLUses`, `GuildScheduledEvent#createInviteURL()` and `setImage()`, `GuildAuditLogsEntry#isAction()`, `Message#actor` and `groupActivityApplication`, `Webhook#isUserCreated()`, `DMChannel#recipientIds`, and thread `archivedAt` are new. `messageReactionAdd` details carry `messageAuthorId`. ([#360](https://github.com/wolfstar-project/plugins/pull/360))
+
+### Updates
+
+- **Dependencies** — Updated third-party dependencies, plus `@wolfstar/plugin-cache` to `0.10.1`. ([#351](https://github.com/wolfstar-project/plugins/pull/351))
+
+### Bug fixes
+
+- **`GatewayClient#rest` with `http-framework` 7.1** — `GatewayClient#rest` is now a getter, so it type-checks with `@wolfstar/http-framework` 7.1 and later, where the base `Client` declares `rest` as an accessor. ([#351](https://github.com/wolfstar-project/plugins/pull/351))
+
+### Migration
+
+- **Breaking: `ThreadMember#flags` is a bit field** — `ThreadMember#flags` is now a `ThreadMemberFlagsBitField`, not a number. Check a flag with `.has()`, and read the number with `.toJSON()` or `.bitfield`. ([#360](https://github.com/wolfstar-project/plugins/pull/360))
+- **Breaking: `GuildPreview#emojis` are `GuildPreviewEmoji`s** — `GuildPreview#emojis` are now `GuildPreviewEmoji`s, not `GuildEmoji`s. They carry the IDs of their roles and have no actions. See [Structures](/documentation/packages/plugin-gateway#structures). ([#360](https://github.com/wolfstar-project/plugins/pull/360))
+
 ## `0.18.0` (2026-12-16)
 
 ### Updates
