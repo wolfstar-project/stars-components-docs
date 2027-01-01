@@ -1,0 +1,23 @@
+---
+title: '@wolfstar/plugin-linked-roles'
+sidebarTitle: 'plugin-linked-roles'
+description: 'Changelog for @wolfstar/plugin-linked-roles: Discord Linked Roles metadata and OAuth2 verification for @wolfstar/http-framework.'
+---
+
+Changes to [`@wolfstar/plugin-linked-roles`](https://github.com/wolfstar-project/plugins/tree/main/packages/plugin-linked-roles). The plugin publishes Discord Linked Roles metadata and verifies users over OAuth2. See the [`plugin-linked-roles` page](/documentation/packages/plugin-linked-roles). For the weekly summary across all packages, see the [changelog overview](/documentation/changelog/index).
+
+## `0.2.0` (2026-12-16)
+
+### Updates
+
+- **Dependencies** — Updated `@wolfstar/plugin-api` to `5.0.0`. ([#339](https://github.com/wolfstar-project/plugins/pull/339))
+
+### Migration
+
+- **Breaking: `./register` entrypoint removed** — The `@wolfstar/plugin-linked-roles/register` entrypoint is removed. Activate the plugin through its module in `modules` of `stars.config`, or through its `./plugin` factory where it has one. If you build with the Stars CLI, list the module in `modules` or set `future.compatibilityVersion: 7`, because older compatibility versions import `<package>/register`, which no longer exists. ([#339](https://github.com/wolfstar-project/plugins/pull/339))
+
+## `0.1.0` (2026-12-15)
+
+### New features
+
+- **Initial release** — Discord Linked Roles with typed metadata (`defineMetadata`, `linkedRoles`), `container.linkedRoles.deploy()` to publish the metadata fields, and a verification flow served by `@wolfstar/plugin-api` routes. The OAuth2 `state` of the flow is signed, bound to a cookie, single use, and expiring. ([#336](https://github.com/wolfstar-project/plugins/pull/336))

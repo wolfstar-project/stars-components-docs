@@ -156,6 +156,12 @@ the raw value instead of failing the request.
 	method suffix and that passes no `methods` option is never reachable. Name the file `health.get.ts` or pass `methods`.
 </Warning>
 
+### Routes in a Nitro build
+
+A [Nitro build](/documentation/packages/nitro-server#plugins) has no `routes` directory to scan. Load each route with
+`container.stores.loadPiece`, and give its path and methods in the `route` and `methods` options. The API server still
+listens on its own port, next to the Nitro server. Nitro needs `@wolfstar/http-framework` 7.3 or later.
+
 ## Reading the request
 
 `ApiRequest` (`Route.Request`) extends `IncomingMessage`:
