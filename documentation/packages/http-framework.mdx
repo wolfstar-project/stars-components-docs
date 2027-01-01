@@ -217,6 +217,27 @@ The same entry runs unchanged under [`experimental.enableNitro`](/documentation/
 server entry does. It hands the client, its `postPath`, the port and the address to the host, then runs
 `client.afterListen()`. `client.server` is not set in that case, because the host owns the server.
 
+#### Serve interactions through `fetch()`
+
+`client.fetch(request, options?)` handles a Web `Request` without binding a port, for runtimes that speak Fetch
+instead of `node:http`. Since 7.4.0, `fetch()` returns the response as soon as the command replies or defers, as
+`listen()` does. The rest of the command keeps running, so Discord gets a deferred reply within its 3-second limit.
+
+A Cloudflare Worker stops the work of a request once it returns its response. Pass the Worker's `ctx.waitUntil` as
+the `waitUntil` option, or the Worker may cancel what the command does after its reply, such as editing a deferred
+reply or writing to a database:
+
+```typescript
+export default {
+	fetch: (request: Request, env: unknown, ctx: ExecutionContext) =>
+		client.fetch(request, { postPath: '/interactions', waitUntil: (promise) => ctx.waitUntil(promise) })
+};
+```
+
+Without the option, `fetch()` uses the `waitUntil` of the request, which Nitro and srvx set. `manager.fetch(request,
+options?)` of [`ClientManager`](#several-applications-in-one-process) accepts the same `waitUntil` option. An error
+the command throws after its reply has no response to go to, so the client logs it.
+
 #### Several applications in one process
 
 By default, every `Client` writes to the global `container`. `container.client`, `container.rest`, the stores and the
