@@ -54,6 +54,15 @@ Add the preload to the command that starts the bot:
 node --import @wolfstar/plugin-opentelemetry/preload dist/main.mjs
 ```
 
+With [Nitro](/documentation/packages/nitro-server#plugins), start the server output the same way:
+
+```bash
+node --import @wolfstar/plugin-opentelemetry/preload .output/server/index.mjs
+```
+
+Nitro bundles libraries such as `ioredis` into the output, so the automatic instrumentation does not patch them and
+they get no spans.
+
 The preload does nothing unless an OTLP endpoint is set. The same command therefore runs locally with no tracing.
 Everything else uses the standard OpenTelemetry environment variables:
 

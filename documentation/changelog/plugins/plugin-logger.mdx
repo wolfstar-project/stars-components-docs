@@ -6,6 +6,29 @@ description: 'Changelog for @wolfstar/plugin-logger: the logging plugin and its 
 
 Changes to [`@wolfstar/plugin-logger`](https://github.com/wolfstar-project/plugins/tree/main/packages/plugin-logger). The plugin installs a pluggable `Logger` as `container.logger` for `@wolfstar/http-framework`, fanning every entry out to a list of transports. For the weekly summary across all packages, see the [changelog overview](/documentation/changelog/index).
 
+## `0.7.0` (2026-12-16)
+
+### Migration
+
+- **Breaking: `./register` entrypoint removed** — The `@wolfstar/plugin-logger/register` entrypoint is removed. Activate the plugin through its module in `modules` of `stars.config`, or through its `./plugin` factory where it has one. If you build with the Stars CLI, list the module in `modules` or set `future.compatibilityVersion: 7`, because older compatibility versions import `<package>/register`, which no longer exists. ([#339](https://github.com/wolfstar-project/plugins/pull/339))
+- **Breaking: `@wolfstar/http-framework` 6.1 or later** — The `@wolfstar/http-framework` peer range is now `^6.1.0 || ^7.0.0`. Framework 3 and 5 are no longer supported. ([#339](https://github.com/wolfstar-project/plugins/pull/339))
+
+## `0.6.5` (2026-12-15)
+
+### Updates
+
+- **Dependencies** — Updated third-party dependencies. ([#329](https://github.com/wolfstar-project/plugins/pull/329))
+
+### Bug fixes
+
+- **No legacy plugin warning** — The `./register` entrypoint registers as an object plugin, so `@wolfstar/http-framework` 6.1.0 and later no longer warns with `HTTP_FRAMEWORK_LEGACY_PLUGIN`. Older framework versions keep using the hook registration methods. ([#332](https://github.com/wolfstar-project/plugins/pull/332))
+
+## `0.6.4` (2026-12-14)
+
+### Updates
+
+- **`@wolfstar/http-framework` 7 peer** — The peer range also accepts `@wolfstar/http-framework` `^7.0.0`, so you can upgrade the framework without a peer dependency warning. ([#324](https://github.com/wolfstar-project/plugins/pull/324))
+
 ## `0.6.3` (2026-12-03)
 
 ### Updates

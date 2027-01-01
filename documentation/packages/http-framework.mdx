@@ -212,6 +212,11 @@ await client.load();
 await client.listen({ port: 3000 });
 ```
 
+The same entry runs unchanged under [`experimental.enableNitro`](/documentation/packages/nitro-server#plugins). Since
+7.3.0, `client.listen()` binds no port when a listen host is registered on `globalThis[ListenHostKey]`, as the Nitro
+server entry does. It hands the client, its `postPath`, the port and the address to the host, then runs
+`client.afterListen()`. `client.server` is not set in that case, because the host owns the server.
+
 #### Several applications in one process
 
 By default, every `Client` writes to the global `container`. `container.client`, `container.rest`, the stores and the
@@ -250,7 +255,7 @@ must start with `/`, and a path with no client gets a `404` response.
 
 The routes are static: `ClientManager` does not discover applications, and it does not cover Gateway sharding across
 applications. Like `client.fetch()`, the manager does not run `postListen` hooks nor the `commands.register: 'on-start'`
-registration, so [call `client.registry.sync()`](#sync-commands-manually) for each client after loading it.
+registration, so [call `client.afterListen()`](#sync-commands-manually) for each client after loading it.
 
 Plugins registered with `Client.use` run for every client. Use the `plugins` option for one client, and read the
 `client` a hook receives instead of `container`. Pieces in a plugin's own store, and plugins that read the imported
@@ -318,7 +323,7 @@ export default definePlugin((options: { prefix?: string } = {}) => ({
 | `preInitialization`         | `(client, options) => unknown`                                         | Runs in the constructor after the logger is set up.                                                                       |
 | `postInitialization`        | `(client, options) => unknown`                                         | Runs at the end of the constructor.                                                                                       |
 | `preLoad`                   | `(client, options) => Awaitable<unknown>`                              | Runs at the start of `client.load()`.                                                                                     |
-| `postListen`                | `(client, options) => Awaitable<unknown>`                              | Runs once the HTTP server listens in `client.listen()`.                                                                   |
+| `postListen`                | `(client, options) => Awaitable<unknown>`                              | Runs once the HTTP server listens in `client.listen()`, or once in `client.afterListen()`.                                |
 
 Every hook receives the `Client` and the credential-free `ClientOptions` the client keeps, so a hook can rewrite what
 a later hook sees. An `apply` function is called once per client and plugin, with the options, and its answer holds
@@ -583,7 +588,8 @@ getter and the response methods are unchanged.
 | `AutocompleteInteraction`              | `options`, and `focused`: the option being typed, or `null`.                                                  |
 | `UserContextMenuCommandInteraction`    | `targetId`, `targetUser`, `targetMember` (`null` outside a guild).                                            |
 | `MessageContextMenuCommandInteraction` | `targetId`, `targetMessage`.                                                                                  |
-| Message components                     | `resolved`: the resolved users, roles, channels or members, or `null` for buttons and string selects.         |
+| Message components                     | `customId`: the custom ID of the component that was used.                                                     |
+| Message components                     | `resolved`: the selected entities, or `null` for buttons, overflow menu items and string selects.             |
 | `ModalSubmitInteraction`               | `fields`: reads a submitted field by its custom ID.                                                           |
 
 ```typescript
@@ -605,6 +611,29 @@ still come from `Command.OptionsOf` and `stars codegen`.
 text inputs, selects and uploaded files, inside action rows or labels. Its getters throw when a custom ID is missing or
 belongs to a component of another type. The select getters also throw when the payload has no resolved data, for example
 `getSelectedMembers` in a DM. Radio and checkbox groups have no typed getter, so read them with `fields.get(customId)`.
+
+#### Overflow menu items
+
+A click on a `Default` or `Danger` item of an overflow menu (Components V2) reaches the interaction handler named by the
+item's custom ID, like a button click. The handler receives a `MessageComponentMenuActionItemInteraction`, and
+`interaction.isMenuActionItem()` narrows to it. A `Link` item opens its URL, and Discord sends no interaction for it.
+Discord marks overflow menus as a preview feature, so the payload can still change.
+
+```typescript
+import { InteractionHandler } from '@wolfstar/http-framework';
+import { MessageFlags } from 'discord-api-types/v10';
+
+export class UserHandler extends InteractionHandler {
+	public override run(interaction: InteractionHandler.Interaction) {
+		if (!interaction.isMenuActionItem()) return;
+		return interaction.update({ components: [], flags: MessageFlags.IsComponentsV2 });
+	}
+}
+```
+
+`OverflowMenuLimits` and `MenuActionItemLimits` from
+[`@wolfstar/discord-utilities`](/documentation/packages/discord-utilities#limits-and-regexes) hold Discord's limits for
+overflow menus and their items.
 
 ### Hot Module Reloading
 
@@ -1056,8 +1085,25 @@ const client = new Client({
 
 #### Sync commands manually
 
-Bots that serve interactions through `client.fetch()`, such as Nitro deployments, never call `listen()`. Call
-`client.registry.sync()` yourself after loading the pieces. It accepts the same options as `commands`, except `register`:
+Bots that serve interactions through `client.fetch()` never call `listen()`, so nothing runs the `postListen` hooks or
+the `commands.register: 'on-start'` registration for them. Since 7.3.0, call `client.afterListen()` once after loading
+the pieces. It runs the `postListen` hooks of the plugins, then the registration, exactly as `listen()` does:
+
+```typescript
+await client.load();
+await client.afterListen();
+
+export default { fetch: (request: Request) => client.fetch(request) };
+```
+
+`client.afterListen()` runs once per client. A second call, or a call after `listen()`, waits for the first one. If a
+hook throws, the call rejects and the next call runs the hooks again. Under
+[`experimental.enableNitro`](/documentation/packages/nitro-server#plugins) you don't call it yourself: an entry that
+calls `client.listen()` runs it there, and for an entry that default-exports the client, the generated server entry
+runs it before the first request.
+
+To synchronize the commands without running the hooks, call `client.registry.sync()` yourself after loading the pieces.
+It accepts the same options as `commands`, except `register`:
 
 ```typescript
 await client.load();
