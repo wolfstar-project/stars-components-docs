@@ -81,6 +81,29 @@ Nitro uses `nitro/vite` with a virtual server entry that forwards requests to th
 your entry passes to `client.listen()`, or, when the entry calls no `listen()`, its default export. The configured
 preset and output directory are preserved.
 
+## Pieces
+
+Your entry doesn't import its pieces, so Nitro can't find them on its own. Since `@wolfstar/http-framework` 7.4,
+`stars build` puts every module of the directories next to the entry (`commands/`, `listeners/`, ...) in the output,
+and `client.load()` loads them from there. It scans no directory and doesn't read an old `dist/`. Each piece keeps the
+name and the directories it has in the source, so a project with a `commands` directory needs no `loadPiece` call:
+
+```typescript
+import { Client } from '@wolfstar/http-framework';
+
+const client = new Client();
+
+// Loads the pieces of `src/commands`, `src/listeners`, ... from the Nitro output:
+await client.load();
+await client.listen({ port: 3000 });
+```
+
+- Call `client.load()` without `baseUserDirectory`. When you pass one, the client scans that directory instead.
+- A path you register yourself with `stores.registerPath()` is still scanned, so it must exist where the server runs.
+- The bundle holds one class per piece. Don't load the same pieces into a default client and an isolated one: only the
+  isolated client would register the commands.
+- A file your code opens at runtime, such as the script of a `node:worker_threads` worker, isn't in the output.
+
 ## Plugins
 
 The entry of a `node:http` bot runs unchanged. The generated server entry registers the listen host of
@@ -110,8 +133,8 @@ the first request. An entry that does neither fails at startup with
 The other official plugins work with `tsdown`, Vite and Nitro under the `node-server` preset. Nitro needs
 `@wolfstar/http-framework` 7.3 or later. Some plugins need a change in a Nitro build:
 
-- [`@wolfstar/plugin-api`](/documentation/packages/plugin-api#routes-in-a-nitro-build) has no `routes` directory to
-  scan, so you load each route yourself.
+- [`@wolfstar/plugin-api`](/documentation/packages/plugin-api#routes-in-a-nitro-build) loads its routes from the
+  output with `@wolfstar/http-framework` 7.4 or later. On 7.3, you load each route yourself.
 - [`@wolfstar/plugin-i18next`](/documentation/packages/plugin-i18next#languages-directory) reads its languages from
   `.output/locales`.
 - [`@wolfstar/plugin-opentelemetry`](/documentation/packages/plugin-opentelemetry#the-preload) works partially:

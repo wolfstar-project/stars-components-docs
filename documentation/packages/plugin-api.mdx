@@ -158,7 +158,9 @@ the raw value instead of failing the request.
 
 ### Routes in a Nitro build
 
-A [Nitro build](/documentation/packages/nitro-server#plugins) has no `routes` directory to scan. Load each route with
+With `@wolfstar/http-framework` 7.4 or later, `stars build` puts the `routes` directory next to your entry in the
+[Nitro output](/documentation/packages/nitro-server#pieces), and `client.load()` loads the routes from there with the
+same paths as in the source. On 7.3, a Nitro build has no `routes` directory to scan: load each route with
 `container.stores.loadPiece`, and give its path and methods in the `route` and `methods` options. The API server still
 listens on its own port, next to the Nitro server. Nitro needs `@wolfstar/http-framework` 7.3 or later.
 
