@@ -140,6 +140,21 @@ Every top-level directory is a language, every nested `.json` file is a namespac
 In a [Nitro build](/documentation/packages/nitro-server#plugins), set `defaultLanguageDirectory` to `.output/locales`,
 the copy `stars build` makes.
 
+### Bundled languages
+
+A runtime with no directory to read, such as a Cloudflare Worker, takes the translations themselves
+through `resources`, keyed by language and then by namespace:
+
+```typescript
+import ping from './languages/en-US/commands/ping.json' with { type: 'json' };
+
+const client = new Client({ i18n: { resources: { 'en-US': { 'commands/ping': ping } } } });
+```
+
+With `resources` set, the plugin reads no file, so `defaultLanguageDirectory`, `backend` and `hmr` are ignored
+and `container.i18n.reloadResources()` does nothing. A package that adds its own translations through
+`backend.paths` needs them in `resources` too.
+
 ### Typed keys
 
 Keys are typed through i18next's own `CustomTypeOptions` augmentation. Generate it from the locale
@@ -312,6 +327,7 @@ the watcher from.
 | -------------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------- |
 | `defaultName`              | `string`                                 | The locale used when none of an interaction's locales is loaded. Defaults to `'en-US'`. |
 | `defaultLanguageDirectory` | `string`                                 | Where to look for languages. Defaults to `<root>/languages`.                            |
+| `resources`                | `Resource`                               | The translations themselves, for a runtime with no directory to read. See above.        |
 | `defaultMissingKey`        | `string`                                 | The key used to render missing keys, e.g. `'default:default'`.                          |
 | `defaultNS`                | `string`                                 | The namespace prefixed to keys that don't specify one. Defaults to `'default'`.         |
 | `backend`                  | `Backend.Options`                        | Extra `@wolfstar/i18next-backend` paths.                                                |
@@ -322,7 +338,7 @@ the watcher from.
 
 ### i18next 27 defaults
 
-The plugin runs on i18next 27. The plugin sets `fallbackLng`, turns `escapeValue` off and registers its backend itself.
+The plugin runs on i18next 27. The plugin sets `fallbackLng`, turns `escapeValue` off and registers its backend itself unless `resources` is set.
 Any other i18next default applies unless you override it through the `i18next` option:
 
 - An empty translation (`""`) falls back to the fallback language, the default value or the key, because `returnEmptyString` is `false`.
