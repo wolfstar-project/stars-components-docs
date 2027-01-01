@@ -78,8 +78,32 @@ integration independent of the CLI and framework runtimes.
 expose build status.
 
 Nitro uses `nitro/vite` with a virtual server entry that forwards requests to the client's `fetch` method: the client
-your entry passes to `client.listen()`, or, when the entry calls no `listen()`, its default export. The configured
-preset and output directory are preserved.
+your entry passes to `client.listen()`, or, when the entry calls no `listen()`, its default export. That default
+export can also be a function that makes the client ([Cloudflare Workers](#cloudflare-workers)). The configured preset
+and output directory are preserved.
+
+## Pieces
+
+Your entry doesn't import its pieces, so Nitro can't find them on its own. Since `@wolfstar/http-framework` 7.4,
+`stars build` puts every module of the directories next to the entry (`commands/`, `listeners/`, ...) in the output,
+and `client.load()` loads them from there. It scans no directory and doesn't read an old `dist/`. Each piece keeps the
+name and the directories it has in the source, so a project with a `commands` directory needs no `loadPiece` call:
+
+```typescript
+import { Client } from '@wolfstar/http-framework';
+
+const client = new Client();
+
+// Loads the pieces of `src/commands`, `src/listeners`, ... from the Nitro output:
+await client.load();
+await client.listen({ port: 3000 });
+```
+
+- Call `client.load()` without `baseUserDirectory`. When you pass one, the client scans that directory instead.
+- A path you register yourself with `stores.registerPath()` is still scanned, so it must exist where the server runs.
+- The bundle holds one class per piece. Don't load the same pieces into a default client and an isolated one: only the
+  isolated client would register the commands.
+- A file your code opens at runtime, such as the script of a `node:worker_threads` worker, isn't in the output.
 
 ## Plugins
 
@@ -91,14 +115,16 @@ become Nitro's unless `NITRO_PORT`/`PORT` and `NITRO_HOST`/`HOST` are set. `list
 commands.
 
 An entry that default-exports the loaded client instead still works. The server entry runs its `afterListen()` before
-the first request. An entry that does neither fails at startup with
-`The Stars Nitro entry must call client.listen(), or default-export an object with fetch(request).`
+the first request. An entry can also default-export a function that makes the client, as
+[Cloudflare Workers](#cloudflare-workers) need. An entry that does none of these fails at startup with
+`The Stars Nitro entry must call client.listen(), or default-export an object with fetch(request) or a function that returns one.`
 
 - The plugins that start from that hook ([`@wolfstar/plugin-api`](/documentation/packages/plugin-api),
   [`@wolfstar/plugin-broker`](/documentation/packages/plugin-broker) and
   [`@wolfstar/plugin-scheduled-tasks`](/documentation/packages/plugin-scheduled-tasks)) and the gateway connection of
   [`@wolfstar/plugin-gateway`](/documentation/packages/plugin-gateway) need a process that stays alive. Use a preset
-  that keeps a server running, such as `node-server`.
+  that keeps a server running, such as `node-server`. A bot without them can run on the Cloudflare presets when its
+  entry default-exports a function ([Cloudflare Workers](#cloudflare-workers)).
 - [`@wolfstar/plugin-sharder`](/documentation/packages/plugin-sharder) works only with its
   [cluster strategy](/guide/going-further/sharding#pick-a-strategy) (`strategy: 'cluster'`), when the shards run the
   same script as the manager, with the `node-server` preset of Nitro `3.0.261029-rc` or later. Every `node:cluster`
@@ -110,12 +136,64 @@ the first request. An entry that does neither fails at startup with
 The other official plugins work with `tsdown`, Vite and Nitro under the `node-server` preset. Nitro needs
 `@wolfstar/http-framework` 7.3 or later. Some plugins need a change in a Nitro build:
 
-- [`@wolfstar/plugin-api`](/documentation/packages/plugin-api#routes-in-a-nitro-build) has no `routes` directory to
-  scan, so you load each route yourself.
+- [`@wolfstar/plugin-api`](/documentation/packages/plugin-api#routes-in-a-nitro-build) loads its routes from the
+  output with `@wolfstar/http-framework` 7.4 or later. On 7.3, you load each route yourself.
 - [`@wolfstar/plugin-i18next`](/documentation/packages/plugin-i18next#languages-directory) reads its languages from
   `.output/locales`.
 - [`@wolfstar/plugin-opentelemetry`](/documentation/packages/plugin-opentelemetry#the-preload) works partially:
   libraries Nitro bundles, such as `ioredis`, get no spans.
+
+## Cloudflare Workers
+
+Workers refuse timers, random values and I/O while a module is evaluated, and a client starts timers when it is made.
+Default-export a function that makes the client, and either calls `client.listen()` or returns the client:
+
+```typescript
+import { Client } from '@wolfstar/http-framework';
+
+export default async function start() {
+	const client = new Client();
+	await client.load();
+	await client.listen({ port: 3000 }); // Hands the client to Nitro, and binds no port
+}
+```
+
+With a Cloudflare preset (a `preset` that starts with `cloudflare-` or `cloudflare_`, including one a `configureNitro`
+hook sets), the function runs with the first request. With the other presets, it runs at startup. When the start
+fails, the Worker logs the error, answers with a `503` and a generic `Service Unavailable` body, and tries again with
+the next request.
+
+To run the client in a Durable Object, declare the binding of Nitro's `$DurableObject` class. Nitro exports the class,
+and with the binding the Worker forwards every request to one instance, where the client runs:
+
+```typescript
+import { defineConfig } from '@wolfstar/http-framework/config';
+
+export default defineConfig({
+	experimental: {
+		enableVite: true,
+		enableNitro: true,
+		nitro: {
+			preset: 'cloudflare-module',
+			cloudflare: {
+				wrangler: {
+					durable_objects: { bindings: [{ name: '$DurableObject', class_name: '$DurableObject' }] },
+					migrations: [{ tag: 'v1', new_sqlite_classes: ['$DurableObject'] }]
+				}
+			}
+		}
+	}
+});
+```
+
+Without the binding, the client runs in the Worker, which has two limits:
+
+- What a command does after its reply may be cancelled.
+- A connection opened by one request (Redis, PostgreSQL) can't be used by another.
+
+The modules your entry imports, and the pieces, must do no I/O and start no timer when they are evaluated. Move that
+work into the function. The gateway connection, the sharder and the scheduled tasks still need a process that stays
+alive.
 
 ## Programmatic development server
 
