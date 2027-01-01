@@ -56,11 +56,11 @@ Order matters here. Anything with side effects (plugin `/register` imports, modu
 
 Everything your bot does is a piece: a class that extends a base type, lives in a store directory, and is loaded by the framework. The three you will use most:
 
-| Piece                | Store                  | Runs when                                                      |
-| -------------------- | ---------------------- | -------------------------------------------------------------- |
-| `Command`            | `commands`             | A slash command, context-menu command, or autocomplete arrives |
-| `InteractionHandler` | `interaction-handlers` | A component (button, select menu) or modal submit arrives      |
-| `Listener`           | `listeners`            | The client or another emitter fires a named event              |
+| Piece                | Store                  | Runs when                                                                     |
+| -------------------- | ---------------------- | ----------------------------------------------------------------------------- |
+| `Command`            | `commands`             | A slash command, context-menu command, or autocomplete arrives                |
+| `InteractionHandler` | `interaction-handlers` | A component (button, select menu, overflow menu item) or modal submit arrives |
+| `Listener`           | `listeners`            | The client or another emitter fires a named event                             |
 
 Pieces are regular classes, which is what makes them easy to test in isolation and to reload without restarting the process. Configure them with `@ApplyOptions` and gate them with the `Requires*` decorators from [`@wolfstar/decorators`](/documentation/packages/decorators) instead of writing constructors and `if` checks. The [Build a Command](/getting-started/commands) guide covers commands in depth.
 
