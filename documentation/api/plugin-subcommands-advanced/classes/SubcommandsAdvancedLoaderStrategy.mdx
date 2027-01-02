@@ -9,7 +9,7 @@ import { ApiHeader, ApiHierarchy, ApiMember, ApiParam, ApiParams, ApiSignature }
 <ApiHeader
 	kind="class"
 	source={{
-		url: 'https://github.com/wolfstar-project/plugins/blob/b92f2d9cc061b4bd3cbde68027217ae55775d1a6/packages/plugin-subcommands-advanced/src/lib/utils/strategy.ts#L13',
+		url: 'https://github.com/wolfstar-project/plugins/blob/f1274d01042672dd27b83b20050b5cf1718cf50a/packages/plugin-subcommands-advanced/src/lib/utils/strategy.ts#L13',
 		label: 'packages/plugin-subcommands-advanced/src/lib/utils/strategy.ts:13'
 	}}
 	packageName="@wolfstar/plugin-subcommands-advanced"
@@ -31,11 +31,14 @@ registry while builders avoid the construction phase.
 
 ### onLoad()
 
-<ApiMember kind="method" badges={['since 2.0.0']} source={{ url: 'https://github.com/wolfstar-project/plugins/blob/b92f2d9cc061b4bd3cbde68027217ae55775d1a6/packages/plugin-subcommands-advanced/src/lib/utils/strategy.ts#L14', label: 'packages/plugin-subcommands-advanced/src/lib/utils/strategy.ts:14' }}>
+<ApiMember kind="method" badges={['since 2.0.0']} source={{ url: 'https://github.com/wolfstar-project/plugins/blob/f1274d01042672dd27b83b20050b5cf1718cf50a/packages/plugin-subcommands-advanced/src/lib/utils/strategy.ts#L14', label: 'packages/plugin-subcommands-advanced/src/lib/utils/strategy.ts:14' }}>
 
 <ApiSignature tokens={['onLoad(store: CommandStore, piece: Command$1): Command$1<Options>']} />
 
 Called when a command is loaded.
+
+An isolated client's registry starts tracking the command's class here, so it only pushes the commands
+loaded into its own store.
 
 <ApiParams title="Parameters">
 

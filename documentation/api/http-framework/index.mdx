@@ -8,7 +8,7 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 
 <ApiPackageHeader
 	name="@wolfstar/http-framework"
-	version="7.3.2"
+	version="7.4.0"
 	guideHref="/documentation/packages/http-framework"
 	sourceHref="https://github.com/wolfstar-project/stars-components/tree/main/packages/http-framework"
 />
@@ -332,6 +332,12 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 			href: '/documentation/api/http-framework/interfaces/ArgumentTypes',
 			summary: 'A map of the argument types to their respective resolved values.'
 		},
+		{
+			name: 'BundledPieces',
+			kind: 'interface',
+			href: '/documentation/api/http-framework/interfaces/BundledPieces',
+			summary: 'The pieces a bundler put in its output, for a runtime with no directory of the project to scan.'
+		},
 		{ name: 'ClientCommandOptions', kind: 'interface', href: '/documentation/api/http-framework/interfaces/ClientCommandOptions' },
 		{
 			name: 'ClientEventAutocompleteContext',
@@ -608,6 +614,12 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 		{ name: 'definePlugin', kind: 'function', href: '/documentation/api/http-framework/functions/definePlugin', summary: 'Defines a plugin.' },
 		{ name: 'extractTopLevelOptions', kind: 'function', href: '/documentation/api/http-framework/functions/extractTopLevelOptions' },
 		{
+			name: 'getBundledPieces',
+			kind: 'function',
+			href: '/documentation/api/http-framework/functions/getBundledPieces',
+			summary: 'The BundledPieces of the registered ListenHost, if any.'
+		},
+		{
 			name: 'getListenHost',
 			kind: 'function',
 			href: '/documentation/api/http-framework/functions/getListenHost',
@@ -626,6 +638,13 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 			summary: 'Checks whether a value is a UserError, which is how the client tells an expected failure from an unexpected one.'
 		},
 		{ name: 'makeInteraction', kind: 'function', href: '/documentation/api/http-framework/functions/makeInteraction' },
+		{
+			name: 'registerBundledPieces',
+			kind: 'function',
+			href: '/documentation/api/http-framework/functions/registerBundledPieces',
+			summary:
+				'Registers the directories of bundled in the stores, as StoreRegistry.registerPath does with the ones of a project, and gives each store the…'
+		},
 		{
 			name: 'RegisterCommand',
 			kind: 'function',

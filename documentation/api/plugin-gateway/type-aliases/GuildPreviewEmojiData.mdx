@@ -1,0 +1,27 @@
+---
+title: 'Type Alias: GuildPreviewEmojiData'
+description: "The raw data of a GuildPreviewEmoji: an emoji of a guild preview, with the guild's ID. (@wolfstar/plugin-gateway)"
+hidden: true
+---
+
+import { ApiHeader, ApiSignature } from '/snippets/api-reference.jsx';
+
+<ApiHeader
+	kind="type-alias"
+	source={{
+		url: 'https://github.com/wolfstar-project/plugins/blob/f1274d01042672dd27b83b20050b5cf1718cf50a/packages/plugin-gateway/src/structures/emojis/GuildPreviewEmoji.ts#L8',
+		label: 'packages/plugin-gateway/src/structures/emojis/GuildPreviewEmoji.ts:8'
+	}}
+	packageName="@wolfstar/plugin-gateway"
+	packageHref="/documentation/api/plugin-gateway"
+/>
+
+The raw data of a [GuildPreviewEmoji](/documentation/api/plugin-gateway/classes/GuildPreviewEmoji): an emoji of a guild preview, with the guild's ID.
+
+<ApiSignature
+	tokens={[
+		'type GuildPreviewEmojiData = ',
+		['APIEmoji', 'https://discord-api-types.dev/api/discord-api-types-v10#APIEmoji'],
+		' & {\n  guild_id: string;\n  id: string;\n}'
+	]}
+/>

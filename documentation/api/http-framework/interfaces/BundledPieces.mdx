@@ -1,0 +1,41 @@
+---
+title: 'Interface: BundledPieces'
+description: 'The pieces a bundler put in its output, for a runtime with no directory of the project to scan. (@wolfstar/http-framework)'
+hidden: true
+---
+
+import { ApiHeader, ApiMember, ApiSignature } from '/snippets/api-reference.jsx';
+
+<ApiHeader
+	kind="interface"
+	source={{
+		url: 'https://github.com/wolfstar-project/stars-components/blob/02688710f3a0890729a24e7ec74d455710c09deb/packages/http-framework/src/lib/utils/bundled-pieces.ts#L9',
+		label: 'packages/http-framework/src/lib/utils/bundled-pieces.ts:9'
+	}}
+	packageName="@wolfstar/http-framework"
+	packageHref="/documentation/api/http-framework"
+/>
+
+The pieces a bundler put in its output, for a runtime with no directory of the project to scan. The Nitro entry of
+`stars build` registers them as the `pieces` of its [ListenHost](/documentation/api/http-framework/interfaces/ListenHost).
+
+<ApiSignature tokens={['interface BundledPieces']} />
+
+## Properties
+
+### modules
+
+<ApiMember kind="property" signature={['modules: ', ['Record', 'https://www.typescriptlang.org/docs/handbook/utility-types.html#recordtype'], '<string, () => ', ['Promise', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise'], '<', ['Record', 'https://www.typescriptlang.org/docs/handbook/utility-types.html#recordtype'], '<PropertyKey, unknown>>>']} source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/02688710f3a0890729a24e7ec74d455710c09deb/packages/http-framework/src/lib/utils/bundled-pieces.ts#L18', label: 'packages/http-framework/src/lib/utils/bundled-pieces.ts:18' }}>
+
+What imports each module, by its path under [BundledPieces.root](/documentation/api/http-framework/interfaces/BundledPieces#root), written with `/` and the extension of a
+built file: `commands/Moderation/ban.js`.
+
+</ApiMember>
+
+### root
+
+<ApiMember kind="property" signature={['root: string']} source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/02688710f3a0890729a24e7ec74d455710c09deb/packages/http-framework/src/lib/utils/bundled-pieces.ts#L13', label: 'packages/http-framework/src/lib/utils/bundled-pieces.ts:13' }}>
+
+The directory the pieces are located in, as far as `Piece.location` can tell. Nothing is read from it.
+
+</ApiMember>

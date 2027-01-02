@@ -1,30 +1,30 @@
 ---
 title: 'Interface: MessageReactionEventDetails'
-description: 'What a reaction event says besides the reaction and the user. (@wolfstar/plugin-gateway)'
+description: 'API reference for MessageReactionEventDetails, an interface exported by @wolfstar/plugin-gateway.'
 hidden: true
 ---
 
-import { ApiHeader, ApiMember, ApiSignature } from '/snippets/api-reference.jsx';
+import { ApiHeader, ApiHierarchy, ApiMember, ApiSignature } from '/snippets/api-reference.jsx';
 
 <ApiHeader
 	kind="interface"
 	source={{
-		url: 'https://github.com/wolfstar-project/plugins/blob/b92f2d9cc061b4bd3cbde68027217ae55775d1a6/packages/plugin-gateway/src/util/events.ts#L86',
-		label: 'packages/plugin-gateway/src/util/events.ts:86'
+		url: 'https://github.com/wolfstar-project/plugins/blob/f1274d01042672dd27b83b20050b5cf1718cf50a/packages/plugin-gateway/src/util/events.ts#L99',
+		label: 'packages/plugin-gateway/src/util/events.ts:99'
 	}}
 	packageName="@wolfstar/plugin-gateway"
 	packageHref="/documentation/api/plugin-gateway"
 />
 
-What a reaction event says besides the reaction and the user.
-
 <ApiSignature tokens={['interface MessageReactionEventDetails']} />
+
+<ApiHierarchy extendedBy={[[['MessageReactionAddEventDetails', '/documentation/api/plugin-gateway/interfaces/MessageReactionAddEventDetails']]]} />
 
 ## Properties
 
 ### burst
 
-<ApiMember kind="property" signature={['burst: boolean']} source={{ url: 'https://github.com/wolfstar-project/plugins/blob/b92f2d9cc061b4bd3cbde68027217ae55775d1a6/packages/plugin-gateway/src/util/events.ts#L95', label: 'packages/plugin-gateway/src/util/events.ts:95' }}>
+<ApiMember kind="property" signature={['burst: boolean']} source={{ url: 'https://github.com/wolfstar-project/plugins/blob/f1274d01042672dd27b83b20050b5cf1718cf50a/packages/plugin-gateway/src/util/events.ts#L108', label: 'packages/plugin-gateway/src/util/events.ts:108' }}>
 
 Whether the reaction is a super reaction.
 
@@ -36,14 +36,14 @@ Whether the reaction is a super reaction.
 	kind="property"
 	signature={['type: ', ['ReactionType', 'https://discord-api-types.dev/api/discord-api-types-v10#ReactionType']]}
 	source={{
-		url: 'https://github.com/wolfstar-project/plugins/blob/b92f2d9cc061b4bd3cbde68027217ae55775d1a6/packages/plugin-gateway/src/util/events.ts#L91',
-		label: 'packages/plugin-gateway/src/util/events.ts:91'
+		url: 'https://github.com/wolfstar-project/plugins/blob/f1274d01042672dd27b83b20050b5cf1718cf50a/packages/plugin-gateway/src/util/events.ts#L104',
+		label: 'packages/plugin-gateway/src/util/events.ts:104'
 	}}
 />
 
 ### userId
 
-<ApiMember kind="property" signature={['userId: string']} source={{ url: 'https://github.com/wolfstar-project/plugins/blob/b92f2d9cc061b4bd3cbde68027217ae55775d1a6/packages/plugin-gateway/src/util/events.ts#L90', label: 'packages/plugin-gateway/src/util/events.ts:90' }}>
+<ApiMember kind="property" signature={['userId: string']} source={{ url: 'https://github.com/wolfstar-project/plugins/blob/f1274d01042672dd27b83b20050b5cf1718cf50a/packages/plugin-gateway/src/util/events.ts#L103', label: 'packages/plugin-gateway/src/util/events.ts:103' }}>
 
 The ID of the user who reacted, known even when the user is not.
 

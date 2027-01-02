@@ -1,0 +1,56 @@
+---
+title: 'Interface: ApplicationCommandPermissionsUpdateData'
+description: 'The permissions of an application command after an update, carried by the applicationCommandPermissionsUpdate event. (@wolfstar/plugin-gateway)'
+hidden: true
+---
+
+import { ApiHeader, ApiMember, ApiSignature } from '/snippets/api-reference.jsx';
+
+<ApiHeader
+	kind="interface"
+	source={{
+		url: 'https://github.com/wolfstar-project/plugins/blob/f1274d01042672dd27b83b20050b5cf1718cf50a/packages/plugin-gateway/src/util/events.ts#L115',
+		label: 'packages/plugin-gateway/src/util/events.ts:115'
+	}}
+	packageName="@wolfstar/plugin-gateway"
+	packageHref="/documentation/api/plugin-gateway"
+/>
+
+The permissions of an application command after an update, carried by the `applicationCommandPermissionsUpdate`
+event. The same shape as discord.js's event.
+
+<ApiSignature tokens={['interface ApplicationCommandPermissionsUpdateData']} />
+
+## Properties
+
+### applicationId
+
+<ApiMember kind="property" signature={['applicationId: string']} source={{ url: 'https://github.com/wolfstar-project/plugins/blob/f1274d01042672dd27b83b20050b5cf1718cf50a/packages/plugin-gateway/src/util/events.ts#L131', label: 'packages/plugin-gateway/src/util/events.ts:131' }}>
+
+The ID of the application the command belongs to.
+
+</ApiMember>
+
+### guildId
+
+<ApiMember kind="property" signature={['guildId: string']} source={{ url: 'https://github.com/wolfstar-project/plugins/blob/f1274d01042672dd27b83b20050b5cf1718cf50a/packages/plugin-gateway/src/util/events.ts#L127', label: 'packages/plugin-gateway/src/util/events.ts:127' }}>
+
+The ID of the guild the permissions apply in.
+
+</ApiMember>
+
+### id
+
+<ApiMember kind="property" signature={['id: string']} source={{ url: 'https://github.com/wolfstar-project/plugins/blob/f1274d01042672dd27b83b20050b5cf1718cf50a/packages/plugin-gateway/src/util/events.ts#L123', label: 'packages/plugin-gateway/src/util/events.ts:123' }}>
+
+The ID of the command, or of the application for its default permissions.
+
+</ApiMember>
+
+### permissions
+
+<ApiMember kind="property" signature={['permissions: ', ['APIApplicationCommandPermission', 'https://discord-api-types.dev/api/discord-api-types-v10#APIApplicationCommandPermission'], '[]']} source={{ url: 'https://github.com/wolfstar-project/plugins/blob/f1274d01042672dd27b83b20050b5cf1718cf50a/packages/plugin-gateway/src/util/events.ts#L119', label: 'packages/plugin-gateway/src/util/events.ts:119' }}>
+
+The permissions of the command, or of every command of the application when `id` is the application ID.
+
+</ApiMember>

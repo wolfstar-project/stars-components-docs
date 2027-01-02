@@ -9,7 +9,7 @@ import { ApiHeader, ApiMember, ApiSignature } from '/snippets/api-reference.jsx'
 <ApiHeader
 	kind="interface"
 	source={{
-		url: 'https://github.com/wolfstar-project/plugins/blob/b92f2d9cc061b4bd3cbde68027217ae55775d1a6/packages/plugin-scheduled-tasks/src/lib/types/ScheduledTaskTypes.ts#L7',
+		url: 'https://github.com/wolfstar-project/plugins/blob/f1274d01042672dd27b83b20050b5cf1718cf50a/packages/plugin-scheduled-tasks/src/lib/types/ScheduledTaskTypes.ts#L7',
 		label: 'packages/plugin-scheduled-tasks/src/lib/types/ScheduledTaskTypes.ts:7'
 	}}
 	packageName="@wolfstar/plugin-scheduled-tasks"
@@ -24,15 +24,33 @@ Options for a scheduled task handler.
 
 ### bull
 
-<ApiMember kind="property" signature={['bull: QueueOptions']} source={{ url: 'https://github.com/wolfstar-project/plugins/blob/b92f2d9cc061b4bd3cbde68027217ae55775d1a6/packages/plugin-scheduled-tasks/src/lib/types/ScheduledTaskTypes.ts#L16', label: 'packages/plugin-scheduled-tasks/src/lib/types/ScheduledTaskTypes.ts:16' }}>
+<ApiMember kind="property" signature={['bull: QueueOptions']} source={{ url: 'https://github.com/wolfstar-project/plugins/blob/f1274d01042672dd27b83b20050b5cf1718cf50a/packages/plugin-scheduled-tasks/src/lib/types/ScheduledTaskTypes.ts#L16', label: 'packages/plugin-scheduled-tasks/src/lib/types/ScheduledTaskTypes.ts:16' }}>
 
 The BullMQ queue options. The worker shares its `connection`, `prefix`, and the other options common to both.
 
 </ApiMember>
 
+### consume?
+
+<ApiMember kind="property" badges={['optional']} signature={['consume?: boolean']} source={{ url: 'https://github.com/wolfstar-project/plugins/blob/f1274d01042672dd27b83b20050b5cf1718cf50a/packages/plugin-scheduled-tasks/src/lib/types/ScheduledTaskTypes.ts#L27', label: 'packages/plugin-scheduled-tasks/src/lib/types/ScheduledTaskTypes.ts:27' }}>
+
+Whether this process runs the tasks. With `false` it only creates, lists and deletes them: it opens no BullMQ
+worker, and leaves the schedules of the repeated tasks to the process that runs them.
+
+For a process that cannot or must not run tasks while another one does, such as a Cloudflare Worker that serves the
+interactions next to a Node.js process that holds the gateway.
+
+**Default**
+
+```ts
+true;
+```
+
+</ApiMember>
+
 ### queue?
 
-<ApiMember kind="property" badges={['optional']} signature={['queue?: string']} source={{ url: 'https://github.com/wolfstar-project/plugins/blob/b92f2d9cc061b4bd3cbde68027217ae55775d1a6/packages/plugin-scheduled-tasks/src/lib/types/ScheduledTaskTypes.ts#L12', label: 'packages/plugin-scheduled-tasks/src/lib/types/ScheduledTaskTypes.ts:12' }}>
+<ApiMember kind="property" badges={['optional']} signature={['queue?: string']} source={{ url: 'https://github.com/wolfstar-project/plugins/blob/f1274d01042672dd27b83b20050b5cf1718cf50a/packages/plugin-scheduled-tasks/src/lib/types/ScheduledTaskTypes.ts#L12', label: 'packages/plugin-scheduled-tasks/src/lib/types/ScheduledTaskTypes.ts:12' }}>
 
 The name of the BullMQ queue.
 
@@ -46,7 +64,7 @@ The name of the BullMQ queue.
 
 ### ready?
 
-<ApiMember kind="property" badges={['optional']} signature={['ready?: () => boolean | ', ['PromiseLike', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise'], '<boolean | void>']} source={{ url: 'https://github.com/wolfstar-project/plugins/blob/b92f2d9cc061b4bd3cbde68027217ae55775d1a6/packages/plugin-scheduled-tasks/src/lib/types/ScheduledTaskTypes.ts#L29', label: 'packages/plugin-scheduled-tasks/src/lib/types/ScheduledTaskTypes.ts:29' }}>
+<ApiMember kind="property" badges={['optional']} signature={['ready?: () => boolean | ', ['PromiseLike', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise'], '<boolean | void>']} source={{ url: 'https://github.com/wolfstar-project/plugins/blob/f1274d01042672dd27b83b20050b5cf1718cf50a/packages/plugin-scheduled-tasks/src/lib/types/ScheduledTaskTypes.ts#L40', label: 'packages/plugin-scheduled-tasks/src/lib/types/ScheduledTaskTypes.ts:40' }}>
 
 Whether the app is ready to run the tasks that set the `waitForReady` task option: `true` or a promise
 that resolves (to anything but `false`) means it is. A job waits for it before its task runs.
@@ -63,7 +81,7 @@ scheduledTasks({ ready: () => container.gatewayClient.isClientReady() });
 
 ### readyDelay?
 
-<ApiMember kind="property" badges={['optional']} signature={['readyDelay?: number']} source={{ url: 'https://github.com/wolfstar-project/plugins/blob/b92f2d9cc061b4bd3cbde68027217ae55775d1a6/packages/plugin-scheduled-tasks/src/lib/types/ScheduledTaskTypes.ts#L43', label: 'packages/plugin-scheduled-tasks/src/lib/types/ScheduledTaskTypes.ts:43' }}>
+<ApiMember kind="property" badges={['optional']} signature={['readyDelay?: number']} source={{ url: 'https://github.com/wolfstar-project/plugins/blob/f1274d01042672dd27b83b20050b5cf1718cf50a/packages/plugin-scheduled-tasks/src/lib/types/ScheduledTaskTypes.ts#L54', label: 'packages/plugin-scheduled-tasks/src/lib/types/ScheduledTaskTypes.ts:54' }}>
 
 How long (in milliseconds) a job that timed out waiting for the app is pushed back before it is picked up again.
 
@@ -77,7 +95,7 @@ How long (in milliseconds) a job that timed out waiting for the app is pushed ba
 
 ### readyTimeout?
 
-<ApiMember kind="property" badges={['optional']} signature={['readyTimeout?: number']} source={{ url: 'https://github.com/wolfstar-project/plugins/blob/b92f2d9cc061b4bd3cbde68027217ae55775d1a6/packages/plugin-scheduled-tasks/src/lib/types/ScheduledTaskTypes.ts#L38', label: 'packages/plugin-scheduled-tasks/src/lib/types/ScheduledTaskTypes.ts:38' }}>
+<ApiMember kind="property" badges={['optional']} signature={['readyTimeout?: number']} source={{ url: 'https://github.com/wolfstar-project/plugins/blob/f1274d01042672dd27b83b20050b5cf1718cf50a/packages/plugin-scheduled-tasks/src/lib/types/ScheduledTaskTypes.ts#L49', label: 'packages/plugin-scheduled-tasks/src/lib/types/ScheduledTaskTypes.ts:49' }}>
 
 How long (in milliseconds) a job waits for [ScheduledTaskHandlerOptions.ready](/documentation/api/plugin-scheduled-tasks/interfaces/ScheduledTaskHandlerOptions#ready) before it is delayed.
 

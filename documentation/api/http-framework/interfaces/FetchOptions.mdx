@@ -4,13 +4,13 @@ description: 'API reference for FetchOptions, an interface exported by @wolfstar
 hidden: true
 ---
 
-import { ApiHeader, ApiMember, ApiSignature } from '/snippets/api-reference.jsx';
+import { ApiHeader, ApiMember, ApiParam, ApiParams, ApiSignature } from '/snippets/api-reference.jsx';
 
 <ApiHeader
 	kind="interface"
 	source={{
-		url: 'https://github.com/wolfstar-project/stars-components/blob/a18b591c1cba473d9f285f292773170cd2568d63/packages/http-framework/src/lib/Client.ts#L530',
-		label: 'packages/http-framework/src/lib/Client.ts:530'
+		url: 'https://github.com/wolfstar-project/stars-components/blob/02688710f3a0890729a24e7ec74d455710c09deb/packages/http-framework/src/lib/Client.ts#L550',
+		label: 'packages/http-framework/src/lib/Client.ts:550'
 	}}
 	packageName="@wolfstar/http-framework"
 	packageHref="/documentation/api/http-framework"
@@ -22,7 +22,7 @@ import { ApiHeader, ApiMember, ApiSignature } from '/snippets/api-reference.jsx'
 
 ### postPath?
 
-<ApiMember kind="property" badges={['optional']} signature={['postPath?: string']} source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/a18b591c1cba473d9f285f292773170cd2568d63/packages/http-framework/src/lib/Client.ts#L535', label: 'packages/http-framework/src/lib/Client.ts:535' }}>
+<ApiMember kind="property" badges={['optional']} signature={['postPath?: string']} source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/02688710f3a0890729a24e7ec74d455710c09deb/packages/http-framework/src/lib/Client.ts#L555', label: 'packages/http-framework/src/lib/Client.ts:555' }}>
 
 The path interactions are posted to.
 
@@ -31,5 +31,34 @@ The path interactions are posted to.
 ```ts
 process.env.HTTP_POST_PATH ?? '/';
 ```
+
+</ApiMember>
+
+## Methods
+
+### waitUntil()
+
+<ApiMember kind="method" badges={['optional']} source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/02688710f3a0890729a24e7ec74d455710c09deb/packages/http-framework/src/lib/Client.ts#L562', label: 'packages/http-framework/src/lib/Client.ts:562' }}>
+
+<ApiSignature
+	tokens={[
+		'waitUntil(promise: ',
+		['Promise', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise'],
+		'<unknown>): void'
+	]}
+/>
+
+Keeps the runtime alive until a promise settles, such as the `ctx.waitUntil` of a Worker. It is given the rest of
+the handler once the reply is sent, so a deferred reply is still edited where the work of a request ends with its
+response. The `waitUntil` of the request is used by default, which Nitro and srvx set.
+
+<ApiParams title="Parameters">
+
+<ApiParam
+	name="promise"
+	type={[['Promise', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise'], '<unknown>']}
+/>
+
+</ApiParams>
 
 </ApiMember>

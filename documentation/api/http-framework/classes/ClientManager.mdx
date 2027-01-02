@@ -10,7 +10,7 @@ import { ApiHeader, ApiMember, ApiParam, ApiParams, ApiSignature } from '/snippe
 	kind="class"
 	badges={['since 7.1.0']}
 	source={{
-		url: 'https://github.com/wolfstar-project/stars-components/blob/a18b591c1cba473d9f285f292773170cd2568d63/packages/http-framework/src/lib/ClientManager.ts#L34',
+		url: 'https://github.com/wolfstar-project/stars-components/blob/02688710f3a0890729a24e7ec74d455710c09deb/packages/http-framework/src/lib/ClientManager.ts#L34',
 		label: 'packages/http-framework/src/lib/ClientManager.ts:34'
 	}}
 	packageName="@wolfstar/http-framework"
@@ -47,7 +47,7 @@ await manager.listen({ port: 3000 });
 
 ### Constructor
 
-<ApiMember kind="constructor" source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/a18b591c1cba473d9f285f292773170cd2568d63/packages/http-framework/src/lib/ClientManager.ts#L38', label: 'packages/http-framework/src/lib/ClientManager.ts:38' }}>
+<ApiMember kind="constructor" source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/02688710f3a0890729a24e7ec74d455710c09deb/packages/http-framework/src/lib/ClientManager.ts#L38', label: 'packages/http-framework/src/lib/ClientManager.ts:38' }}>
 
 <ApiSignature
 	tokens={[
@@ -82,7 +82,7 @@ await manager.listen({ port: 3000 });
 		'> | null'
 	]}
 	source={{
-		url: 'https://github.com/wolfstar-project/stars-components/blob/a18b591c1cba473d9f285f292773170cd2568d63/packages/http-framework/src/lib/ClientManager.ts#L35',
+		url: 'https://github.com/wolfstar-project/stars-components/blob/02688710f3a0890729a24e7ec74d455710c09deb/packages/http-framework/src/lib/ClientManager.ts#L35',
 		label: 'packages/http-framework/src/lib/ClientManager.ts:35'
 	}}
 />
@@ -91,7 +91,7 @@ await manager.listen({ port: 3000 });
 
 ### routes
 
-<ApiMember kind="accessor" signature={['get routes(): ReadonlyMap<string, ', ['Client', '/documentation/api/http-framework/classes/Client'], '>']} source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/a18b591c1cba473d9f285f292773170cd2568d63/packages/http-framework/src/lib/ClientManager.ts#L45', label: 'packages/http-framework/src/lib/ClientManager.ts:45' }}>
+<ApiMember kind="accessor" signature={['get routes(): ReadonlyMap<string, ', ['Client', '/documentation/api/http-framework/classes/Client'], '>']} source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/02688710f3a0890729a24e7ec74d455710c09deb/packages/http-framework/src/lib/ClientManager.ts#L45', label: 'packages/http-framework/src/lib/ClientManager.ts:45' }}>
 
 The routes, keyed by path.
 
@@ -101,7 +101,7 @@ The routes, keyed by path.
 
 ### destroy()
 
-<ApiMember kind="method" source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/a18b591c1cba473d9f285f292773170cd2568d63/packages/http-framework/src/lib/ClientManager.ts#L130', label: 'packages/http-framework/src/lib/ClientManager.ts:130' }}>
+<ApiMember kind="method" source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/02688710f3a0890729a24e7ec74d455710c09deb/packages/http-framework/src/lib/ClientManager.ts#L131', label: 'packages/http-framework/src/lib/ClientManager.ts:131' }}>
 
 <ApiSignature
 	tokens={['destroy(): ', ['Promise', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise'], '<void>']}
@@ -119,13 +119,17 @@ Closes the server [ClientManager#listen](/documentation/api/http-framework/class
 
 ### fetch()
 
-<ApiMember kind="method" source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/a18b591c1cba473d9f285f292773170cd2568d63/packages/http-framework/src/lib/ClientManager.ts#L103', label: 'packages/http-framework/src/lib/ClientManager.ts:103' }}>
+<ApiMember kind="method" source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/02688710f3a0890729a24e7ec74d455710c09deb/packages/http-framework/src/lib/ClientManager.ts#L104', label: 'packages/http-framework/src/lib/ClientManager.ts:104' }}>
 
 <ApiSignature
 	tokens={[
 		'fetch(request: ',
 		['Request', 'https://developer.mozilla.org/en-US/docs/Web/API/Request'],
-		'): ',
+		', options: ',
+		['Omit', 'https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype'],
+		'<',
+		['FetchOptions', '/documentation/api/http-framework/interfaces/FetchOptions'],
+		', "postPath"> = {}): ',
 		['Promise', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise'],
 		'<',
 		['Response', 'https://developer.mozilla.org/en-US/docs/Web/API/Response'],
@@ -140,6 +144,12 @@ Handles a Web `Request` by handing it to the client routed to its path, see [Cli
 <ApiParam name="request" type={[['Request', 'https://developer.mozilla.org/en-US/docs/Web/API/Request']]}>
 
 The interaction request.
+
+</ApiParam>
+
+<ApiParam name="options" type={[['Omit', 'https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype'], '<', ['FetchOptions', '/documentation/api/http-framework/interfaces/FetchOptions'], ', "postPath">']} defaultValue={'{}'}>
+
+The fetch options, but the path, which is the one of the route.
 
 </ApiParam>
 
@@ -159,7 +169,7 @@ The client's response, or `404` when no client is routed to the path.
 
 ### get()
 
-<ApiMember kind="method" source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/a18b591c1cba473d9f285f292773170cd2568d63/packages/http-framework/src/lib/ClientManager.ts#L54', label: 'packages/http-framework/src/lib/ClientManager.ts:54' }}>
+<ApiMember kind="method" source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/02688710f3a0890729a24e7ec74d455710c09deb/packages/http-framework/src/lib/ClientManager.ts#L54', label: 'packages/http-framework/src/lib/ClientManager.ts:54' }}>
 
 <ApiSignature tokens={['get(path: string): ', ['Client', '/documentation/api/http-framework/classes/Client'], ' | null']} />
 
@@ -189,7 +199,7 @@ The client, or `null` when nothing is routed there.
 
 ### listen()
 
-<ApiMember kind="method" source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/a18b591c1cba473d9f285f292773170cd2568d63/packages/http-framework/src/lib/ClientManager.ts#L119', label: 'packages/http-framework/src/lib/ClientManager.ts:119' }}>
+<ApiMember kind="method" source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/02688710f3a0890729a24e7ec74d455710c09deb/packages/http-framework/src/lib/ClientManager.ts#L120', label: 'packages/http-framework/src/lib/ClientManager.ts:120' }}>
 
 <ApiSignature
 	tokens={[
@@ -240,7 +250,7 @@ The listen options.
 
 ### remove()
 
-<ApiMember kind="method" source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/a18b591c1cba473d9f285f292773170cd2568d63/packages/http-framework/src/lib/ClientManager.ts#L89', label: 'packages/http-framework/src/lib/ClientManager.ts:89' }}>
+<ApiMember kind="method" source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/02688710f3a0890729a24e7ec74d455710c09deb/packages/http-framework/src/lib/ClientManager.ts#L89', label: 'packages/http-framework/src/lib/ClientManager.ts:89' }}>
 
 <ApiSignature
 	tokens={[
@@ -277,7 +287,7 @@ Whether a client was routed there.
 
 ### set()
 
-<ApiMember kind="method" source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/a18b591c1cba473d9f285f292773170cd2568d63/packages/http-framework/src/lib/ClientManager.ts#L65', label: 'packages/http-framework/src/lib/ClientManager.ts:65' }}>
+<ApiMember kind="method" source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/02688710f3a0890729a24e7ec74d455710c09deb/packages/http-framework/src/lib/ClientManager.ts#L65', label: 'packages/http-framework/src/lib/ClientManager.ts:65' }}>
 
 <ApiSignature
 	tokens={[

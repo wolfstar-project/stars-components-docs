@@ -9,8 +9,8 @@ import { ApiHeader, ApiMember, ApiSignature } from '/snippets/api-reference.jsx'
 <ApiHeader
 	kind="interface"
 	source={{
-		url: 'https://github.com/wolfstar-project/stars-components/blob/a18b591c1cba473d9f285f292773170cd2568d63/packages/http-framework/src/lib/Client.ts#L498',
-		label: 'packages/http-framework/src/lib/Client.ts:498'
+		url: 'https://github.com/wolfstar-project/stars-components/blob/02688710f3a0890729a24e7ec74d455710c09deb/packages/http-framework/src/lib/Client.ts#L516',
+		label: 'packages/http-framework/src/lib/Client.ts:516'
 	}}
 	packageName="@wolfstar/http-framework"
 	packageHref="/documentation/api/http-framework"
@@ -22,10 +22,12 @@ import { ApiHeader, ApiMember, ApiSignature } from '/snippets/api-reference.jsx'
 
 ### baseUserDirectory?
 
-<ApiMember kind="property" badges={['optional']} signature={['baseUserDirectory?: string | null']} source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/a18b591c1cba473d9f285f292773170cd2568d63/packages/http-framework/src/lib/Client.ts#L504', label: 'packages/http-framework/src/lib/Client.ts:504' }}>
+<ApiMember kind="property" badges={['optional']} signature={['baseUserDirectory?: string | null']} source={{ url: 'https://github.com/wolfstar-project/stars-components/blob/02688710f3a0890729a24e7ec74d455710c09deb/packages/http-framework/src/lib/Client.ts#L524', label: 'packages/http-framework/src/lib/Client.ts:524' }}>
 
 The base user directory, if set to `null`, the library will not call `StoreRegistry.registerPath`,
 meaning that you will need to manually set each folder for each store. Please read the aforementioned method's
 documentation for more information.
+
+When it is not set, a Nitro build of `stars build` loads the pieces it bundled instead of scanning a directory.
 
 </ApiMember>
