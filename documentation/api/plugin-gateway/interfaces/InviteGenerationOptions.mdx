@@ -1,0 +1,55 @@
+---
+title: 'Interface: InviteGenerationOptions'
+description: "The options of GatewayClient.generateInvite, like discord.js's InviteGenerationOptions. (@wolfstar/plugin-gateway)"
+hidden: true
+---
+
+import { ApiHeader, ApiMember, ApiSignature } from '/snippets/api-reference.jsx';
+
+<ApiHeader
+	kind="interface"
+	source={{
+		url: 'https://github.com/wolfstar-project/plugins/blob/f1274d01042672dd27b83b20050b5cf1718cf50a/packages/plugin-gateway/src/GatewayClient.ts#L372',
+		label: 'packages/plugin-gateway/src/GatewayClient.ts:372'
+	}}
+	packageName="@wolfstar/plugin-gateway"
+	packageHref="/documentation/api/plugin-gateway"
+/>
+
+The options of [GatewayClient.generateInvite](/documentation/api/plugin-gateway/classes/GatewayClient#generateinvite), like discord.js's `InviteGenerationOptions`.
+
+<ApiSignature tokens={['interface InviteGenerationOptions']} />
+
+## Properties
+
+### disableGuildSelect?
+
+<ApiMember kind="property" badges={['optional']} signature={['disableGuildSelect?: boolean']} source={{ url: 'https://github.com/wolfstar-project/plugins/blob/f1274d01042672dd27b83b20050b5cf1718cf50a/packages/plugin-gateway/src/GatewayClient.ts#L388', label: 'packages/plugin-gateway/src/GatewayClient.ts:388' }}>
+
+Whether the user cannot change the selected guild.
+
+</ApiMember>
+
+### guild?
+
+<ApiMember kind="property" badges={['optional']} signature={['guild?: ', ['IdResolvable', '/documentation/api/plugin-gateway/type-aliases/IdResolvable']]} source={{ url: 'https://github.com/wolfstar-project/plugins/blob/f1274d01042672dd27b83b20050b5cf1718cf50a/packages/plugin-gateway/src/GatewayClient.ts#L384', label: 'packages/plugin-gateway/src/GatewayClient.ts:384' }}>
+
+The guild to select by default.
+
+</ApiMember>
+
+### permissions?
+
+<ApiMember kind="property" badges={['optional']} signature={['permissions?: ', ['PermissionResolvable', '/documentation/api/plugin-gateway/type-aliases/PermissionResolvable']]} source={{ url: 'https://github.com/wolfstar-project/plugins/blob/f1274d01042672dd27b83b20050b5cf1718cf50a/packages/plugin-gateway/src/GatewayClient.ts#L380', label: 'packages/plugin-gateway/src/GatewayClient.ts:380' }}>
+
+The permissions to request. They need the `bot` scope.
+
+</ApiMember>
+
+### scopes
+
+<ApiMember kind="property" signature={['scopes: readonly ', ['OAuth2Scopes', 'https://discord-api-types.dev/api/discord-api-types-v10#OAuth2Scopes'], '[]']} source={{ url: 'https://github.com/wolfstar-project/plugins/blob/f1274d01042672dd27b83b20050b5cf1718cf50a/packages/plugin-gateway/src/GatewayClient.ts#L376', label: 'packages/plugin-gateway/src/GatewayClient.ts:376' }}>
+
+The scopes to request. They must include `bot` or `applications.commands`.
+
+</ApiMember>

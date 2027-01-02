@@ -1,0 +1,45 @@
+---
+title: 'Function: registerBundledPieces()'
+description: 'Registers the directories of bundled in the stores, as StoreRegistry.registerPath does with the ones of a project, and gives each store the files of… (@wolfstar/http-framework)'
+hidden: true
+---
+
+import { ApiHeader, ApiParam, ApiParams, ApiSignature } from '/snippets/api-reference.jsx';
+
+<ApiHeader
+	kind="function"
+	source={{
+		url: 'https://github.com/wolfstar-project/stars-components/blob/02688710f3a0890729a24e7ec74d455710c09deb/packages/http-framework/src/lib/utils/bundled-pieces.ts#L34',
+		label: 'packages/http-framework/src/lib/utils/bundled-pieces.ts:34'
+	}}
+	packageName="@wolfstar/http-framework"
+	packageHref="/documentation/api/http-framework"
+/>
+
+Registers the directories of `bundled` in the stores, as `StoreRegistry.registerPath` does with the ones of a
+project, and gives each store the files of its own. The stores then load, skip, report and reload those pieces as they
+do with files: names, skipped files and `Piece.location` are the same.
+
+Only the stores are changed. Their strategies may be shared, by stores and by isolated clients that load at once.
+
+<ApiSignature
+	tokens={[
+		'registerBundledPieces(stores: StoreRegistry, __namedParameters: ',
+		['BundledPieces', '/documentation/api/http-framework/interfaces/BundledPieces'],
+		'): void'
+	]}
+/>
+
+Registers the directories of `bundled` in the stores, as `StoreRegistry.registerPath` does with the ones of a
+project, and gives each store the files of its own. The stores then load, skip, report and reload those pieces as they
+do with files: names, skipped files and `Piece.location` are the same.
+
+Only the stores are changed. Their strategies may be shared, by stores and by isolated clients that load at once.
+
+<ApiParams title="Parameters">
+
+<ApiParam name="stores" type={['StoreRegistry']} />
+
+<ApiParam name="__namedParameters" type={[['BundledPieces', '/documentation/api/http-framework/interfaces/BundledPieces']]} />
+
+</ApiParams>

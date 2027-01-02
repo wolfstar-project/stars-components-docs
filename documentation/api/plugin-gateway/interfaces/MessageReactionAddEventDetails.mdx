@@ -1,0 +1,66 @@
+---
+title: 'Interface: MessageReactionAddEventDetails'
+description: "The details of a messageReactionAdd event, like discord.js's MessageReactionAddEventDetails. (@wolfstar/plugin-gateway)"
+hidden: true
+---
+
+import { ApiHeader, ApiHierarchy, ApiMember, ApiSignature } from '/snippets/api-reference.jsx';
+
+<ApiHeader
+	kind="interface"
+	source={{
+		url: 'https://github.com/wolfstar-project/plugins/blob/f1274d01042672dd27b83b20050b5cf1718cf50a/packages/plugin-gateway/src/util/events.ts#L92',
+		label: 'packages/plugin-gateway/src/util/events.ts:92'
+	}}
+	packageName="@wolfstar/plugin-gateway"
+	packageHref="/documentation/api/plugin-gateway"
+/>
+
+The details of a `messageReactionAdd` event, like discord.js's `MessageReactionAddEventDetails`.
+
+<ApiSignature
+	tokens={[
+		'interface MessageReactionAddEventDetails extends ',
+		['MessageReactionEventDetails', '/documentation/api/plugin-gateway/interfaces/MessageReactionEventDetails']
+	]}
+/>
+
+<ApiHierarchy extends={[[['MessageReactionEventDetails', '/documentation/api/plugin-gateway/interfaces/MessageReactionEventDetails']]]} />
+
+## Properties
+
+### burst
+
+<ApiMember kind="property" signature={['burst: boolean']} source={{ url: 'https://github.com/wolfstar-project/plugins/blob/f1274d01042672dd27b83b20050b5cf1718cf50a/packages/plugin-gateway/src/util/events.ts#L108', label: 'packages/plugin-gateway/src/util/events.ts:108' }} inheritedFrom={[['MessageReactionEventDetails.burst', '/documentation/api/plugin-gateway/interfaces/MessageReactionEventDetails#burst']]}>
+
+Whether the reaction is a super reaction.
+
+</ApiMember>
+
+### messageAuthorId
+
+<ApiMember kind="property" signature={['messageAuthorId: string | null']} source={{ url: 'https://github.com/wolfstar-project/plugins/blob/f1274d01042672dd27b83b20050b5cf1718cf50a/packages/plugin-gateway/src/util/events.ts#L96', label: 'packages/plugin-gateway/src/util/events.ts:96' }}>
+
+The ID of the author of the message, `null` when Discord does not send it.
+
+</ApiMember>
+
+### type
+
+<ApiMember
+	kind="property"
+	signature={['type: ', ['ReactionType', 'https://discord-api-types.dev/api/discord-api-types-v10#ReactionType']]}
+	source={{
+		url: 'https://github.com/wolfstar-project/plugins/blob/f1274d01042672dd27b83b20050b5cf1718cf50a/packages/plugin-gateway/src/util/events.ts#L104',
+		label: 'packages/plugin-gateway/src/util/events.ts:104'
+	}}
+	inheritedFrom={[['MessageReactionEventDetails.type', '/documentation/api/plugin-gateway/interfaces/MessageReactionEventDetails#type']]}
+/>
+
+### userId
+
+<ApiMember kind="property" signature={['userId: string']} source={{ url: 'https://github.com/wolfstar-project/plugins/blob/f1274d01042672dd27b83b20050b5cf1718cf50a/packages/plugin-gateway/src/util/events.ts#L103', label: 'packages/plugin-gateway/src/util/events.ts:103' }} inheritedFrom={[['MessageReactionEventDetails.userId', '/documentation/api/plugin-gateway/interfaces/MessageReactionEventDetails#userid']]}>
+
+The ID of the user who reacted, known even when the user is not.
+
+</ApiMember>

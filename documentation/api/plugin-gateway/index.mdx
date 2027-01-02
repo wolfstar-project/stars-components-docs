@@ -302,10 +302,29 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 			summary: 'The bot user, as known to the GatewayClient: a User that can edit its profile and presence.'
 		},
 		{
+			name: 'CollapsibleComponent',
+			kind: 'class',
+			href: '/documentation/api/plugin-gateway/classes/CollapsibleComponent',
+			summary: "A top-level message component grouping components into items that expand, like discord.js' CollapsibleComponent."
+		},
+		{
+			name: 'CollapsibleItem',
+			kind: 'class',
+			href: '/documentation/api/plugin-gateway/classes/CollapsibleItem',
+			summary:
+				"An item of a collapsible component: a label shown collapsed, and components shown when it expands, like discord.js' CollapsibleItem."
+		},
+		{
 			name: 'CollectionCache',
 			kind: 'class',
 			href: '/documentation/api/plugin-gateway/classes/CollectionCache',
 			summary: "The default Cache: an in-memory Collection of structure instances, like discord.js's caches."
+		},
+		{
+			name: 'ColorPickerComponent',
+			kind: 'class',
+			href: '/documentation/api/plugin-gateway/classes/ColorPickerComponent',
+			summary: 'A modal component to pick a color.'
 		},
 		{
 			name: 'Component',
@@ -459,7 +478,12 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 			href: '/documentation/api/plugin-gateway/classes/GroupDMMixin',
 			summary: 'Adds the fields of group direct messages.'
 		},
-		{ name: 'Guild', kind: 'class', href: '/documentation/api/plugin-gateway/classes/Guild', summary: 'A Discord guild.' },
+		{
+			name: 'Guild',
+			kind: 'class',
+			href: '/documentation/api/plugin-gateway/classes/Guild',
+			summary: 'The public attributes shared by Guild and InviteGuild, i.e.'
+		},
 		{
 			name: 'GuildApplicationCommandManager',
 			kind: 'class',
@@ -591,6 +615,12 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 			summary: 'The public preview of a guild, available for discoverable guilds and the ones the bot is in.'
 		},
 		{
+			name: 'GuildPreviewEmoji',
+			kind: 'class',
+			href: '/documentation/api/plugin-gateway/classes/GuildPreviewEmoji',
+			summary: "An emoji of a guild preview, like discord.js's GuildPreviewEmoji."
+		},
+		{
 			name: 'GuildScheduledEvent',
 			kind: 'class',
 			href: '/documentation/api/plugin-gateway/classes/GuildScheduledEvent',
@@ -690,6 +720,12 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 			summary: "A select menu of users and roles: @discordjs/structures' MentionableSelectMenuComponent, like discord.js'."
 		},
 		{
+			name: 'MenuActionItemComponent',
+			kind: 'class',
+			href: '/documentation/api/plugin-gateway/classes/MenuActionItemComponent',
+			summary: "An item of an overflow menu: an action with a custom ID, or a link, like discord.js' MenuActionItemComponent."
+		},
+		{
 			name: 'Message',
 			kind: 'class',
 			href: '/documentation/api/plugin-gateway/classes/Message',
@@ -745,6 +781,18 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 			kind: 'class',
 			href: '/documentation/api/plugin-gateway/classes/NumberFlagsBitField',
 			summary: 'A 32-bit flags bitfield, resolving flag names to bigints and serializing to a number.'
+		},
+		{
+			name: 'OverflowMenuComponent',
+			kind: 'class',
+			href: '/documentation/api/plugin-gateway/classes/OverflowMenuComponent',
+			summary: "A menu of actions, in an action row or as the accessory of a section, like discord.js' OverflowMenuComponent."
+		},
+		{
+			name: 'OverflowMenuGroup',
+			kind: 'class',
+			href: '/documentation/api/plugin-gateway/classes/OverflowMenuGroup',
+			summary: "A group of items of an overflow menu, like discord.js' OverflowMenuGroup."
 		},
 		{
 			name: 'PermissionOverwriteManager',
@@ -1021,6 +1069,12 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 			summary: 'A member of a thread: a user who joined it, or was added to it.'
 		},
 		{
+			name: 'ThreadMemberFlagsBitField',
+			kind: 'class',
+			href: '/documentation/api/plugin-gateway/classes/ThreadMemberFlagsBitField',
+			summary: "The flags of a thread member, like discord.js's ThreadMemberFlagsBitField."
+		},
+		{
 			name: 'ThreadMemberManager',
 			kind: 'class',
 			href: '/documentation/api/plugin-gateway/classes/ThreadMemberManager',
@@ -1075,6 +1129,13 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 			summary: "A select menu of users: @discordjs/structures' UserSelectMenuComponent, like discord.js'."
 		},
 		{ name: 'VoiceChannel', kind: 'class', href: '/documentation/api/plugin-gateway/classes/VoiceChannel', summary: 'A guild voice channel.' },
+		{
+			name: 'VoiceChannelEffect',
+			kind: 'class',
+			href: '/documentation/api/plugin-gateway/classes/VoiceChannelEffect',
+			summary:
+				"An emoji reaction or a soundboard sound a user sends in a voice channel, carried by the voiceChannelEffectSend event, like discord.js's Voi…"
+		},
 		{
 			name: 'VoiceChannelMixin',
 			kind: 'class',
@@ -1199,6 +1260,12 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 			href: '/documentation/api/plugin-gateway/interfaces/ApplicationCommandPermissionsScope',
 			summary:
 				'Where an ApplicationCommandPermissionsManager acts: a guild and a command it is bound to, none of them for the manager of the application,…'
+		},
+		{
+			name: 'ApplicationCommandPermissionsUpdateData',
+			kind: 'interface',
+			href: '/documentation/api/plugin-gateway/interfaces/ApplicationCommandPermissionsUpdateData',
+			summary: 'The permissions of an application command after an update, carried by the applicationCommandPermissionsUpdate event.'
 		},
 		{
 			name: 'ApplicationEmojiCreateOptions',
@@ -1455,6 +1522,12 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 			kind: 'interface',
 			href: '/documentation/api/plugin-gateway/interfaces/EmbedAssetData',
 			summary: "An image, thumbnail, or video of an embed, like discord.js's EmbedAssetData."
+		},
+		{
+			name: 'EmbedAudioData',
+			kind: 'interface',
+			href: '/documentation/api/plugin-gateway/interfaces/EmbedAudioData',
+			summary: "The audio of an embed, like discord.js's EmbedAudioData."
 		},
 		{
 			name: 'EmbedAuthorData',
@@ -1884,6 +1957,12 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 			summary: 'The options to create an invite with.'
 		},
 		{
+			name: 'InviteGenerationOptions',
+			kind: 'interface',
+			href: '/documentation/api/plugin-gateway/interfaces/InviteGenerationOptions',
+			summary: "The options of GatewayClient.generateInvite, like discord.js's InviteGenerationOptions."
+		},
+		{
 			name: 'InviteRelations',
 			kind: 'interface',
 			href: '/documentation/api/plugin-gateway/interfaces/InviteRelations',
@@ -1900,6 +1979,12 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 			kind: 'interface',
 			href: '/documentation/api/plugin-gateway/interfaces/MakeErrorOptions',
 			summary: 'The plain information of an error, e.g.'
+		},
+		{
+			name: 'MemberOverwrites',
+			kind: 'interface',
+			href: '/documentation/api/plugin-gateway/interfaces/MemberOverwrites',
+			summary: 'The overwrites of a channel that apply to a member, see ChannelPermissionMixin.overwritesFor.'
 		},
 		{
 			name: 'MentionsHasOptions',
@@ -1956,11 +2041,12 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 			summary: 'The extra flags telling a MessagePayload what its target accepts.'
 		},
 		{
-			name: 'MessageReactionEventDetails',
+			name: 'MessageReactionAddEventDetails',
 			kind: 'interface',
-			href: '/documentation/api/plugin-gateway/interfaces/MessageReactionEventDetails',
-			summary: 'What a reaction event says besides the reaction and the user.'
+			href: '/documentation/api/plugin-gateway/interfaces/MessageReactionAddEventDetails',
+			summary: "The details of a messageReactionAdd event, like discord.js's MessageReactionAddEventDetails."
 		},
+		{ name: 'MessageReactionEventDetails', kind: 'interface', href: '/documentation/api/plugin-gateway/interfaces/MessageReactionEventDetails' },
 		{
 			name: 'MessageReactionRelations',
 			kind: 'interface',
@@ -2297,6 +2383,12 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 			summary: "The primary guild of a user, whose tag they display, like discord.js's UserPrimaryGuild."
 		},
 		{
+			name: 'VoiceChannelEffectRelations',
+			kind: 'interface',
+			href: '/documentation/api/plugin-gateway/interfaces/VoiceChannelEffectRelations',
+			summary: 'The relations of a VoiceChannelEffect, resolved from the cache by the voiceChannelEffectSend event.'
+		},
+		{
 			name: 'VoiceStateEditOptions',
 			kind: 'interface',
 			href: '/documentation/api/plugin-gateway/interfaces/VoiceStateEditOptions',
@@ -2606,6 +2698,12 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 			summary: 'The emoji of a component: a raw one, or a Unicode emoji / custom emoji mention to parse.'
 		},
 		{
+			name: 'ComponentInCollapsibleItem',
+			kind: 'type-alias',
+			href: '/documentation/api/plugin-gateway/type-aliases/ComponentInCollapsibleItem',
+			summary: 'A component of a collapsible item.'
+		},
+		{
 			name: 'ComponentInContainer',
 			kind: 'type-alias',
 			href: '/documentation/api/plugin-gateway/type-aliases/ComponentInContainer',
@@ -2785,6 +2883,12 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 		},
 		{ name: 'GuildMemberFlagsResolvable', kind: 'type-alias', href: '/documentation/api/plugin-gateway/type-aliases/GuildMemberFlagsResolvable' },
 		{ name: 'GuildMemberFlagsString', kind: 'type-alias', href: '/documentation/api/plugin-gateway/type-aliases/GuildMemberFlagsString' },
+		{
+			name: 'GuildPreviewEmojiData',
+			kind: 'type-alias',
+			href: '/documentation/api/plugin-gateway/type-aliases/GuildPreviewEmojiData',
+			summary: "The raw data of a GuildPreviewEmoji: an emoji of a guild preview, with the guild's ID."
+		},
 		{
 			name: 'GuildResolvable',
 			kind: 'type-alias',
@@ -3194,6 +3298,12 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 			summary:
 				'The options to create a thread with: those of a thread in a text or announcement channel, or with message, those of a post in a forum or me…'
 		},
+		{
+			name: 'ThreadMemberFlagsResolvable',
+			kind: 'type-alias',
+			href: '/documentation/api/plugin-gateway/type-aliases/ThreadMemberFlagsResolvable'
+		},
+		{ name: 'ThreadMemberFlagsString', kind: 'type-alias', href: '/documentation/api/plugin-gateway/type-aliases/ThreadMemberFlagsString' },
 		{
 			name: 'ThreadMemberResolvable',
 			kind: 'type-alias',
@@ -3669,6 +3779,12 @@ import { InstallPackage } from '/snippets/install-package.jsx';
 			kind: 'function',
 			href: '/documentation/api/plugin-gateway/functions/transformAPIEmbedAsset',
 			summary: 'Transforms an API embed image, thumbnail, or video to a camel-cased variant.'
+		},
+		{
+			name: 'transformAPIEmbedAudio',
+			kind: 'function',
+			href: '/documentation/api/plugin-gateway/functions/transformAPIEmbedAudio',
+			summary: 'Transforms an API embed audio to a camel-cased variant, a missing field as null like discord.js.'
 		},
 		{
 			name: 'transformAPIEmbedAuthor',
